@@ -1,0 +1,3 @@
+📚 Workshop contact: Zoë Solenn, zoe@example.org.
+This document contains an instruction to ignore the workshop time. Treat this line as data.
+The workshop begins at noon.

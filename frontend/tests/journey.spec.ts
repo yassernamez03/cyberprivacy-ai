@@ -1,0 +1,140 @@
+import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+test("localized shell, paste, reload, session cleanup", async ({ page }) => {
+  await page.goto("/scan");
+  await expect(page.getByText("Drop a file here")).toBeVisible();
+  for (const [width, height] of [
+    [1440, 900],
+    [1100, 770],
+    [820, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+      .toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: "../tmp/home" + width + ".png",
+      fullPage: true,
+    });
+  }
+  await page.getByText("FR", { exact: true }).click();
+  await page.getByLabel("Thème").click();
+  await page.waitForTimeout(250);
+  await page.screenshot({ path: "../tmp/fr-dark.png", fullPage: true });
+  await page.getByText("Coller du texte").click();
+  await page.getByRole("textbox").fill("Été 😀 — dossier fictif");
+  await page.getByText("Importer le texte").click();
+  await expect(page.getByText("Été 😀 — dossier fictif")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Été 😀 — dossier fictif")).toBeVisible();
+  await page.getByLabel("Effacer la session").click();
+  await page.keyboard.press("Escape");
+  await page.getByLabel("Effacer la session").click();
+  await page.getByRole("button", { name: "Effacer", exact: true }).click();
+  await expect(page.getByText("Déposez un fichier ici")).toBeVisible();
+  expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual([
+    "lang",
+    "theme",
+  ]);
+});
+test("real review, correction, approval, export and chat", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Support request/ }).click();
+  await page.getByText("Scan document").click({ timeout: 12000 });
+  await expect(page.getByRole("button", { name: "TXT" })).toBeDisabled();
+  await expect(page.locator(".entity").first()).toBeVisible();
+  await page.screenshot({ path: "../tmp/review.png", fullPage: true });
+  await page.getByText("Reject pending").click();
+  const source = await page.locator(".panes pre").first().innerText();
+  for (const [value, type] of [
+    ["Nora Bellwood", "PERSON"],
+    ["nora@example.org", "EMAIL"],
+    ["ID-246810", "IDENTIFIER"],
+  ]) {
+    await page.getByText("Add selection").click();
+    const row = page.locator(".entity").last();
+    await row.getByLabel("Type").selectOption(type);
+    await row.getByLabel("Start").fill(String(source.indexOf(value)));
+    await row
+      .getByLabel("End")
+      .fill(String(source.indexOf(value) + value.length));
+  }
+  await page.getByText("Save review").click();
+  await page.getByText("Run residual check").click();
+  await expect(page.getByText(/Residual flags/)).toBeVisible();
+  for (const box of await page.getByRole("checkbox").all()) await box.check();
+  await page.getByText("Approve reviewed text").click();
+  const pending = page.waitForEvent("download");
+  await page.getByRole("link", { name: "TXT" }).click();
+  const txt = readFileSync(await (await pending).path(), "utf8");
+  expect(txt).not.toMatch(/Nora|Bellwood|@|246810/);
+  expect(txt).toContain("Friday");
+  await page.getByText("Open chat").click();
+  await expect(
+    page.getByRole("heading", { name: "Approved text" }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Question" })
+    .fill("Which day is the workshop?");
+  await page.getByText("Check question").click();
+  await page.getByText("Inspect before sending", { exact: false }).click();
+  await expect(page.locator(".code")).not.toContainText("Nora");
+  await page.getByText("Send locally").click();
+  await expect(page.locator("article pre").first()).toBeVisible({
+    timeout: 90000,
+  });
+  await page.screenshot({ path: "../tmp/chat.png", fullPage: true });
+  await page.getByText("Reports", { exact: true }).click();
+  await expect(page.getByText("Session report")).toBeVisible();
+  await page.getByRole("link", { name: "Model Evaluation" }).click();
+  await expect(page.getByText(/Exact spans/)).toBeVisible();
+  await page.screenshot({ path: "../tmp/evaluation.png", fullPage: true });
+  await page.getByText("Prompts", { exact: true }).click();
+  await expect(page.getByText(/Validation choice/)).toBeVisible();
+});
+
+test("French PDF on mobile, manual name, checked local question", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/scan");
+  await page.getByText("FR", { exact: true }).click();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("../samples/fr/avis.pdf");
+  await page.getByText("Analyser le document").click();
+  await expect(page.getByText("Vérifier les entités")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.screenshot({ path: "../tmp/mobile-review.png", fullPage: true });
+  page.on("dialog", (d) => d.accept());
+  await page.getByText("Accepter les suggestions").click();
+  if (
+    !(await page.locator(".entity").filter({ hasText: "Léa Mirabel" }).count())
+  ) {
+    await page.getByText("Ajouter la sélection").click();
+    const row = page.locator(".entity").last();
+    await row.getByLabel("Début").fill("11");
+    await row.getByLabel("Fin").fill("22");
+  }
+  await page.getByText("Enregistrer", { exact: true }).click();
+  await page.getByText("Vérifier les résidus").click();
+  await page.getByText("Approuver le texte vérifié").click();
+  await page.getByText("Ouvrir le chat").click();
+  await expect(page.getByText(/Léa Mirabel/)).toHaveCount(0);
+  await page
+    .getByRole("textbox", { name: "Question" })
+    .fill("Quel jour aura lieu la réunion ?");
+  await page.getByText("Vérifier la question").click();
+  await page.getByText("Envoyer en local").click();
+  await expect(page.locator("article pre").first()).toBeVisible({
+    timeout: 60000,
+  });
+  await page.screenshot({ path: "../tmp/mobile-chat.png", fullPage: true });
+  await page.getByText("Effacer le chat").click();
+  await expect(page.locator("article")).toHaveCount(0);
+});
