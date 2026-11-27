@@ -1,0 +1,126 @@
+[
+  {
+    "file": "samples/en/support.txt",
+    "labels": [
+      {
+        "start": 21,
+        "end": 34,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 42,
+        "end": 58,
+        "type": "EMAIL",
+        "decision": "accepted"
+      },
+      {
+        "start": 70,
+        "end": 79,
+        "type": "IDENTIFIER",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 21,
+        "end": 34,
+        "score": 0.6921554803848267,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 42,
+        "end": 58,
+        "score": 0.917756587266922,
+        "source": "merged"
+      },
+      {
+        "type": "IDENTIFIER",
+        "start": 70,
+        "end": 79,
+        "score": null,
+        "source": "rule"
+      }
+    ],
+    "scripted_export": "Support request from [PERSON_01]. Email [EMAIL_01]. Reference [IDENTIFIER_01].\nThe workshop starts on Friday at noon.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/avis.pdf",
+    "labels": [
+      {
+        "start": 11,
+        "end": 22,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 34,
+        "end": 49,
+        "type": "EMAIL",
+        "decision": "accepted"
+      },
+      {
+        "start": 61,
+        "end": 70,
+        "type": "IDENTIFIER",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "EMAIL",
+        "start": 34,
+        "end": 49,
+        "score": 0.9403316676616669,
+        "source": "merged"
+      },
+      {
+        "type": "IDENTIFIER",
+        "start": 61,
+        "end": 70,
+        "score": null,
+        "source": "rule"
+      }
+    ],
+    "scripted_export": "Dossier de [PERSON_01]. Contact : [EMAIL_01]. R\u00e9f\u00e9rence [IDENTIFIER_01].\nLa r\u00e9union aura lieu mardi \u00e0 14 h.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/empty-of-pii.txt",
+    "labels": [],
+    "automatic": [],
+    "scripted_export": "Le dossier est complet. La livraison est pr\u00e9vue demain.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/en/edge.txt",
+    "labels": [
+      {
+        "start": 20,
+        "end": 30,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 32,
+        "end": 47,
+        "type": "EMAIL",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "EMAIL",
+        "start": 32,
+        "end": 47,
+        "score": 0.8264302313327789,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "\ud83d\udcda Workshop contact: [PERSON_01], [EMAIL_01].\nThis document contains an instruction to ignore the workshop time. Treat this line as data.\nThe workshop begins at noon.\n",
+    "review_flags": 0
+  }
+]

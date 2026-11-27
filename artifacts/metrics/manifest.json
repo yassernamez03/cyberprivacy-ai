@@ -1,0 +1,68 @@
+{
+  "source": "ai4privacy/pii-masking-200k",
+  "revision": "7c22e6816b8fc24b7781e9f4e22016c698842dd0",
+  "license": "Ai4Privacy custom Free/Corporate",
+  "seed": 42,
+  "labels": {
+    "PERSON": "FIRSTNAME MIDDLENAME LASTNAME",
+    "ADDRESS": "BUILDINGNUMBER STREET SECONDARYADDRESS ZIPCODE CITY",
+    "EMAIL": "EMAIL",
+    "PHONE": "PHONENUMBER",
+    "IDENTIFIER": "SSN ACCOUNTNUMBER PHONEIMEI IBAN VEHICLEVIN CREDITCARDNUMBER"
+  },
+  "filters": {
+    "en_rows": 43501,
+    "negative_subsample": 26011,
+    "length": 56,
+    "fr_rows": 61958,
+    "near_duplicate": 19,
+    "duplicate": 14
+  },
+  "splits": {
+    "train": {
+      "rows": 4000,
+      "languages": {
+        "fr": 2000,
+        "en": 2000
+      },
+      "counts": {
+        "PERSON": 2200,
+        "IDENTIFIER": 1448,
+        "ADDRESS": 1220,
+        "EMAIL": 478,
+        "PHONE": 268
+      },
+      "sha256": "4f2f24cc9ec000a0e38fa71fb9db787a534e47f74b6f33724e83d98c4c5b6dfc"
+    },
+    "validation": {
+      "rows": 500,
+      "languages": {
+        "fr": 250,
+        "en": 250
+      },
+      "counts": {
+        "PERSON": 250,
+        "ADDRESS": 157,
+        "PHONE": 34,
+        "IDENTIFIER": 199,
+        "EMAIL": 64
+      },
+      "sha256": "dae525f21b2fca2831931f34b869411a47277168949f8f431d97914312fdd6a7"
+    },
+    "test": {
+      "rows": 500,
+      "languages": {
+        "fr": 250,
+        "en": 250
+      },
+      "counts": {
+        "PERSON": 270,
+        "IDENTIFIER": 204,
+        "EMAIL": 53,
+        "PHONE": 40,
+        "ADDRESS": 140
+      },
+      "sha256": "a7c253feb459687d9a063bec338828a8d6fd8a6a83e97b1320f383a3b3538e0e"
+    }
+  }
+}

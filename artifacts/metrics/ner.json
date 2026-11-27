@@ -1,0 +1,1565 @@
+{
+  "version": 1,
+  "date": "2026-12-19T22:22:33.231330+00:00",
+  "manifest": {
+    "source": "ai4privacy/pii-masking-200k",
+    "revision": "7c22e6816b8fc24b7781e9f4e22016c698842dd0",
+    "license": "Ai4Privacy custom Free/Corporate",
+    "seed": 42,
+    "labels": {
+      "PERSON": "FIRSTNAME MIDDLENAME LASTNAME",
+      "ADDRESS": "BUILDINGNUMBER STREET SECONDARYADDRESS ZIPCODE CITY",
+      "EMAIL": "EMAIL",
+      "PHONE": "PHONENUMBER",
+      "IDENTIFIER": "SSN ACCOUNTNUMBER PHONEIMEI IBAN VEHICLEVIN CREDITCARDNUMBER"
+    },
+    "filters": {
+      "en_rows": 43501,
+      "negative_subsample": 26011,
+      "length": 56,
+      "fr_rows": 61958,
+      "near_duplicate": 19,
+      "duplicate": 14
+    },
+    "splits": {
+      "train": {
+        "rows": 4000,
+        "languages": {
+          "fr": 2000,
+          "en": 2000
+        },
+        "counts": {
+          "PERSON": 2200,
+          "IDENTIFIER": 1448,
+          "ADDRESS": 1220,
+          "EMAIL": 478,
+          "PHONE": 268
+        },
+        "sha256": "4f2f24cc9ec000a0e38fa71fb9db787a534e47f74b6f33724e83d98c4c5b6dfc"
+      },
+      "validation": {
+        "rows": 500,
+        "languages": {
+          "fr": 250,
+          "en": 250
+        },
+        "counts": {
+          "PERSON": 250,
+          "ADDRESS": 157,
+          "PHONE": 34,
+          "IDENTIFIER": 199,
+          "EMAIL": 64
+        },
+        "sha256": "dae525f21b2fca2831931f34b869411a47277168949f8f431d97914312fdd6a7"
+      },
+      "test": {
+        "rows": 500,
+        "languages": {
+          "fr": 250,
+          "en": 250
+        },
+        "counts": {
+          "PERSON": 270,
+          "IDENTIFIER": 204,
+          "EMAIL": 53,
+          "PHONE": 40,
+          "ADDRESS": 140
+        },
+        "sha256": "a7c253feb459687d9a063bec338828a8d6fd8a6a83e97b1320f383a3b3538e0e"
+      }
+    }
+  },
+  "selection": {
+    "base": "distilbert/distilbert-base-multilingual-cased",
+    "revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+    "winner": "B",
+    "threshold": 0.6,
+    "review": 0.45,
+    "runs": {
+      "A": {
+        "epoch": 3,
+        "curve": [
+          {
+            "threshold": 0.0,
+            "precision": 0.44724104549854793,
+            "recall": 0.65625,
+            "f1": 0.531951640759931,
+            "support": 704,
+            "fp": 571,
+            "fn": 242,
+            "f2": 0.6001558846453624
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.4489795918367347,
+            "recall": 0.65625,
+            "f1": 0.5331794575879977,
+            "support": 704,
+            "fp": 567,
+            "fn": 242,
+            "f2": 0.600780234070221
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.48221757322175735,
+            "recall": 0.6548295454545454,
+            "f1": 0.555421686746988,
+            "support": 704,
+            "fp": 495,
+            "fn": 243,
+            "f2": 0.6110816542948038
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.5721784776902887,
+            "recall": 0.6193181818181818,
+            "f1": 0.5948158253751705,
+            "support": 704,
+            "fp": 326,
+            "fn": 268,
+            "f2": 0.6092789267747345
+          },
+          {
+            "threshold": 0.75,
+            "precision": 0.6904315196998124,
+            "recall": 0.5227272727272727,
+            "f1": 0.5949878738884398,
+            "support": 704,
+            "fp": 165,
+            "fn": 336,
+            "f2": 0.5494177366378022
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.8115183246073299,
+            "recall": 0.22017045454545456,
+            "f1": 0.3463687150837989,
+            "support": 704,
+            "fp": 36,
+            "fn": 549,
+            "f2": 0.2577319587628866
+          }
+        ],
+        "choice": {
+          "threshold": 0.45,
+          "precision": 0.48221757322175735,
+          "recall": 0.6548295454545454,
+          "f1": 0.555421686746988,
+          "support": 704,
+          "fp": 495,
+          "fn": 243,
+          "f2": 0.6110816542948038
+        },
+        "seconds": 201.26168430002872,
+        "history": [
+          {
+            "threshold": 0.45,
+            "precision": 0.37919826652221017,
+            "recall": 0.4971590909090909,
+            "f1": 0.430239704978488,
+            "support": 704,
+            "fp": 573,
+            "fn": 354,
+            "f2": 0.4680395827761433
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.5706447187928669,
+            "recall": 0.5909090909090909,
+            "f1": 0.5806001395673412,
+            "support": 704,
+            "fp": 313,
+            "fn": 288,
+            "f2": 0.5867418899858956
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.48221757322175735,
+            "recall": 0.6548295454545454,
+            "f1": 0.555421686746988,
+            "support": 704,
+            "fp": 495,
+            "fn": 243,
+            "f2": 0.6110816542948038
+          }
+        ],
+        "sha256": "4424620bce6037358f0df5ada9d31902be9321a68ad7dcc1e09d3f860bbef900"
+      },
+      "B": {
+        "epoch": 2,
+        "curve": [
+          {
+            "threshold": 0.0,
+            "precision": 0.6318742985409652,
+            "recall": 0.7997159090909091,
+            "f1": 0.7059561128526646,
+            "support": 704,
+            "fp": 328,
+            "fn": 141,
+            "f2": 0.7593741570002698
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.6325842696629214,
+            "recall": 0.7997159090909091,
+            "f1": 0.7063989962358845,
+            "support": 704,
+            "fp": 327,
+            "fn": 141,
+            "f2": 0.759579060982191
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.6441647597254004,
+            "recall": 0.7997159090909091,
+            "f1": 0.7135614702154626,
+            "support": 704,
+            "fp": 311,
+            "fn": 141,
+            "f2": 0.7628726287262872
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.6899128268991283,
+            "recall": 0.7869318181818182,
+            "f1": 0.7352355673523556,
+            "support": 704,
+            "fp": 249,
+            "fn": 150,
+            "f2": 0.7654048079579995
+          },
+          {
+            "threshold": 0.75,
+            "precision": 0.7673410404624278,
+            "recall": 0.7542613636363636,
+            "f1": 0.7607449856733525,
+            "support": 704,
+            "fp": 161,
+            "fn": 173,
+            "f2": 0.7568415051311288
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.8681318681318682,
+            "recall": 0.5610795454545454,
+            "f1": 0.6816220880069025,
+            "support": 704,
+            "fp": 60,
+            "fn": 309,
+            "f2": 0.603790889636197
+          }
+        ],
+        "choice": {
+          "threshold": 0.6,
+          "precision": 0.6899128268991283,
+          "recall": 0.7869318181818182,
+          "f1": 0.7352355673523556,
+          "support": 704,
+          "fp": 249,
+          "fn": 150,
+          "f2": 0.7654048079579995
+        },
+        "seconds": 263.31564210000215,
+        "history": [
+          {
+            "threshold": 0.45,
+            "precision": 0.5802047781569966,
+            "recall": 0.7244318181818182,
+            "f1": 0.6443461781427668,
+            "support": 704,
+            "fp": 369,
+            "fn": 194,
+            "f2": 0.6901217861975643
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.6899128268991283,
+            "recall": 0.7869318181818182,
+            "f1": 0.7352355673523556,
+            "support": 704,
+            "fp": 249,
+            "fn": 150,
+            "f2": 0.7654048079579995
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.6666666666666666,
+            "recall": 0.7528409090909091,
+            "f1": 0.7071380920613742,
+            "support": 704,
+            "fp": 265,
+            "fn": 174,
+            "f2": 0.7338687344225976
+          }
+        ],
+        "sha256": "00fb97922cb85de5d585e26dfd1985f9a3c0b5e04f09a4d0ec779b6bebe40ca9"
+      }
+    },
+    "config": {
+      "seed": 42,
+      "batch": 24,
+      "epochs": 3,
+      "max_length": 256,
+      "head_lr": 0.003,
+      "layer_lr": 4e-05
+    },
+    "torch": "2.9.1+cpu",
+    "transformers": "4.57.1",
+    "device": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "python": "3.12.13"
+  },
+  "results": {
+    "rules": {
+      "micro": {
+        "precision": 0.3857677902621723,
+        "recall": 0.1456859971711457,
+        "f1": 0.21149897330595482,
+        "support": 707,
+        "fp": 164,
+        "fn": 604
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 270,
+          "fp": 0,
+          "fn": 270
+        },
+        "EMAIL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 53,
+          "fp": 0,
+          "fn": 0
+        },
+        "PHONE": {
+          "precision": 0.18407960199004975,
+          "recall": 0.925,
+          "f1": 0.3070539419087137,
+          "support": 40,
+          "fp": 164,
+          "fn": 3
+        },
+        "ADDRESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 140,
+          "fp": 0,
+          "fn": 140
+        },
+        "IDENTIFIER": {
+          "precision": 1.0,
+          "recall": 0.06372549019607843,
+          "f1": 0.11981566820276497,
+          "support": 204,
+          "fp": 0,
+          "fn": 191
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 270
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 53,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 0
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 37,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 3
+        },
+        "ADDRESS": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 12,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 128
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 66,
+          "ADDRESS": 0,
+          "IDENTIFIER": 13,
+          "NONE": 125
+        },
+        "NONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 86,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "fr-4657",
+          "offset": [
+            0,
+            9
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Salvatore, nous appr\u00e9cierions si v"
+        },
+        {
+          "id": "fr-4657",
+          "offset": [
+            144,
+            153
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "nectez-vous avec nous au 60-581871-413480-0 \u00e0 13."
+        },
+        {
+          "id": "fr-4657",
+          "offset": [
+            144,
+            162
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "nectez-vous avec nous au 60-581871-413480-0 \u00e0 13."
+        },
+        {
+          "id": "fr-53866",
+          "offset": [
+            8,
+            15
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Bonjour Maximus, bienvenue dans notre pr"
+        },
+        {
+          "id": "en-201959",
+          "offset": [
+            27,
+            34
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "n we get a confirmation, Ricardo, for the change of your "
+        },
+        {
+          "id": "en-201959",
+          "offset": [
+            87,
+            111
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "olarship bank account to ES9704061780044006194009? An approval email has b"
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            5,
+            10
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Dear Franz, a FTFLUk8zJaQf breach h"
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            63,
+            71
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "occurred in your account 67136405, involving 0.6381m Baham"
+        },
+        {
+          "id": "fr-43996",
+          "offset": [
+            121,
+            131
+          ],
+          "gold": "ADDRESS",
+          "predicted": "PHONE",
+          "excerpt": " affaires du tribunal de 02120-6630 et du 31968848."
+        },
+        {
+          "id": "fr-43996",
+          "offset": [
+            138,
+            146
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "unal de 02120-6630 et du 31968848."
+        },
+        {
+          "id": "fr-31651",
+          "offset": [
+            117,
+            125
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "\u00e9rer des fonds du compte 00577440 pour couvrir les d\u00e9pense"
+        },
+        {
+          "id": "en-187823",
+          "offset": [
+            0,
+            5
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "88743 virtual lab sessions are"
+        },
+        {
+          "id": "en-197153",
+          "offset": [
+            3,
+            17
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "I, Aimee Thompson, would like to access th"
+        },
+        {
+          "id": "en-197153",
+          "offset": [
+            112,
+            120
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "Account, Account Number: 03885110. Requested Amount: \u043b\u0432714"
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            4,
+            8
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "3. 'Kaci, votre carte mastercard "
+        },
+        {
+          "id": "en-176828",
+          "offset": [
+            90,
+            99
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "came through from device 63-611685-967320-0."
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.4214876033057851,
+          "recall": 0.14447592067988668,
+          "f1": 0.21518987341772153,
+          "support": 353,
+          "fp": 70,
+          "fn": 302
+        },
+        "fr": {
+          "precision": 0.3561643835616438,
+          "recall": 0.14689265536723164,
+          "f1": 0.208,
+          "support": 354,
+          "fp": 94,
+          "fn": 302
+        }
+      },
+      "leakage": {
+        "missed": 524,
+        "total": 707,
+        "percent": 74.11598302687412,
+        "documents": 401,
+        "rows": 500,
+        "values": 482,
+        "false_discovery": 0.6142322097378277
+      },
+      "token_accuracy": 0.8845677390292428,
+      "bio_f1": 0.21149897330595485
+    },
+    "A": {
+      "micro": {
+        "precision": 0.4634146341463415,
+        "recall": 0.6449787835926449,
+        "f1": 0.5393258426966292,
+        "support": 707,
+        "fp": 528,
+        "fn": 251
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.6012658227848101,
+          "recall": 0.7037037037037037,
+          "f1": 0.6484641638225256,
+          "support": 270,
+          "fp": 126,
+          "fn": 80
+        },
+        "EMAIL": {
+          "precision": 0.39473684210526316,
+          "recall": 0.5660377358490566,
+          "f1": 0.46511627906976744,
+          "support": 53,
+          "fp": 46,
+          "fn": 23
+        },
+        "PHONE": {
+          "precision": 0.18840579710144928,
+          "recall": 0.325,
+          "f1": 0.23853211009174313,
+          "support": 40,
+          "fp": 56,
+          "fn": 27
+        },
+        "ADDRESS": {
+          "precision": 0.3431372549019608,
+          "recall": 0.5,
+          "f1": 0.4069767441860465,
+          "support": 140,
+          "fp": 134,
+          "fn": 70
+        },
+        "IDENTIFIER": {
+          "precision": 0.47962382445141066,
+          "recall": 0.75,
+          "f1": 0.5850860420650096,
+          "support": 204,
+          "fp": 166,
+          "fn": 51
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 190,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 1,
+          "IDENTIFIER": 0,
+          "NONE": 79
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 30,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 23
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 13,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 27
+        },
+        "ADDRESS": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 70,
+          "IDENTIFIER": 0,
+          "NONE": 70
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 1,
+          "ADDRESS": 0,
+          "IDENTIFIER": 153,
+          "NONE": 50
+        },
+        "NONE": {
+          "PERSON": 126,
+          "EMAIL": 46,
+          "PHONE": 55,
+          "ADDRESS": 133,
+          "IDENTIFIER": 166,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "fr-4657",
+          "offset": [
+            144,
+            147
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "nectez-vous avec nous au 60-581871-413480-0 \u00e0 13."
+        },
+        {
+          "id": "fr-4657",
+          "offset": [
+            144,
+            162
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "nectez-vous avec nous au 60-581871-413480-0 \u00e0 13."
+        },
+        {
+          "id": "fr-4657",
+          "offset": [
+            150,
+            162
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "-vous avec nous au 60-581871-413480-0 \u00e0 13."
+        },
+        {
+          "id": "fr-53866",
+          "offset": [
+            8,
+            15
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Bonjour Maximus, bienvenue dans notre pr"
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            141,
+            145
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "ontact us immediately on 4786-677-5357."
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            141,
+            154
+          ],
+          "gold": "PHONE",
+          "predicted": "NONE",
+          "excerpt": "ontact us immediately on 4786-677-5357."
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            145,
+            146
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "ct us immediately on 4786-677-5357."
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            146,
+            149
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "t us immediately on 4786-677-5357."
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            149,
+            153
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "s immediately on 4786-677-5357."
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            153,
+            154
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "mediately on 4786-677-5357."
+        },
+        {
+          "id": "fr-43996",
+          "offset": [
+            121,
+            131
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": " affaires du tribunal de 02120-6630 et du 31968848."
+        },
+        {
+          "id": "en-187823",
+          "offset": [
+            0,
+            5
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "88743 virtual lab sessions are"
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            4,
+            8
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "3. 'Kaci, votre carte mastercard "
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            50,
+            66
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "tercard se terminant par 6341313038531751 a \u00e9t\u00e9 d\u00e9bit\u00e9e d'un monta"
+        },
+        {
+          "id": "en-174627",
+          "offset": [
+            84,
+            89
+          ],
+          "gold": "NONE",
+          "predicted": "EMAIL",
+          "excerpt": "hishing emails targeting Finn84@gmail.com. If you recei"
+        },
+        {
+          "id": "en-174627",
+          "offset": [
+            84,
+            100
+          ],
+          "gold": "EMAIL",
+          "predicted": "NONE",
+          "excerpt": "hishing emails targeting Finn84@gmail.com. If you receive anything"
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.49682875264270615,
+          "recall": 0.6657223796033994,
+          "f1": 0.5690072639225182,
+          "support": 353,
+          "fp": 238,
+          "fn": 118
+        },
+        "fr": {
+          "precision": 0.4324853228962818,
+          "recall": 0.6242937853107344,
+          "f1": 0.5109826589595375,
+          "support": 354,
+          "fp": 290,
+          "fn": 133
+        }
+      },
+      "leakage": {
+        "missed": 222,
+        "total": 707,
+        "percent": 31.400282885431402,
+        "documents": 191,
+        "rows": 500,
+        "values": 66,
+        "false_discovery": 0.5365853658536586
+      },
+      "token_accuracy": 0.9570554450242126,
+      "bio_f1": 0.5393258426966292
+    },
+    "B": {
+      "micro": {
+        "precision": 0.6945137157107232,
+        "recall": 0.7878359264497878,
+        "f1": 0.7382372432074221,
+        "support": 707,
+        "fp": 245,
+        "fn": 150
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.7491039426523297,
+          "recall": 0.774074074074074,
+          "f1": 0.761384335154827,
+          "support": 270,
+          "fp": 70,
+          "fn": 61
+        },
+        "EMAIL": {
+          "precision": 0.7931034482758621,
+          "recall": 0.8679245283018868,
+          "f1": 0.8288288288288288,
+          "support": 53,
+          "fp": 12,
+          "fn": 7
+        },
+        "PHONE": {
+          "precision": 0.5434782608695652,
+          "recall": 0.625,
+          "f1": 0.5813953488372093,
+          "support": 40,
+          "fp": 21,
+          "fn": 15
+        },
+        "ADDRESS": {
+          "precision": 0.6125,
+          "recall": 0.7,
+          "f1": 0.6533333333333333,
+          "support": 140,
+          "fp": 62,
+          "fn": 42
+        },
+        "IDENTIFIER": {
+          "precision": 0.6911196911196911,
+          "recall": 0.8774509803921569,
+          "f1": 0.7732181425485961,
+          "support": 204,
+          "fp": 80,
+          "fn": 25
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 209,
+          "EMAIL": 1,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 60
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 46,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 7
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 25,
+          "ADDRESS": 0,
+          "IDENTIFIER": 2,
+          "NONE": 13
+        },
+        "ADDRESS": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 98,
+          "IDENTIFIER": 0,
+          "NONE": 42
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 179,
+          "NONE": 25
+        },
+        "NONE": {
+          "PERSON": 70,
+          "EMAIL": 11,
+          "PHONE": 21,
+          "ADDRESS": 62,
+          "IDENTIFIER": 78,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "fr-53866",
+          "offset": [
+            8,
+            15
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Bonjour Maximus, bienvenue dans notre pr"
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            141,
+            154
+          ],
+          "gold": "PHONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "ontact us immediately on 4786-677-5357."
+        },
+        {
+          "id": "en-187823",
+          "offset": [
+            0,
+            5
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "88743 virtual lab sessions are"
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            4,
+            6
+          ],
+          "gold": "NONE",
+          "predicted": "PERSON",
+          "excerpt": "3. 'Kaci, votre carte mastercar"
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            4,
+            8
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "3. 'Kaci, votre carte mastercard "
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            50,
+            66
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "tercard se terminant par 6341313038531751 a \u00e9t\u00e9 d\u00e9bit\u00e9e d'un monta"
+        },
+        {
+          "id": "en-196951",
+          "offset": [
+            141,
+            150
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "-retina.org/ from County Londonderry. Please share it with "
+        },
+        {
+          "id": "en-189638",
+          "offset": [
+            188,
+            204
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "idelines to protect your 7827164098767101 and 149."
+        },
+        {
+          "id": "en-189638",
+          "offset": [
+            191,
+            204
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "lines to protect your 7827164098767101 and 149."
+        },
+        {
+          "id": "en-184514",
+          "offset": [
+            36,
+            40
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "rtation of art supplies, FS39ZUL will arrive at the wo"
+        },
+        {
+          "id": "en-205910",
+          "offset": [
+            54,
+            67
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "ent endocrine data. Call +174.982.461.2372 to discuss or send i"
+        },
+        {
+          "id": "en-205910",
+          "offset": [
+            54,
+            71
+          ],
+          "gold": "PHONE",
+          "predicted": "NONE",
+          "excerpt": "ent endocrine data. Call +174.982.461.2372 to discuss or send info "
+        },
+        {
+          "id": "fr-50558",
+          "offset": [
+            93,
+            102
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "Il devrait inclure votre Suite 391 temporaire dans le pays "
+        },
+        {
+          "id": "en-203494",
+          "offset": [
+            46,
+            57
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "Zackery5 identified with 258 65 1247 blacklisted the IP, 29.2"
+        },
+        {
+          "id": "en-191723",
+          "offset": [
+            131,
+            136
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": " Cicero, Hauts-de-France - 38847-3060. Share with your "
+        },
+        {
+          "id": "en-191723",
+          "offset": [
+            133,
+            143
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "icero, Hauts-de-France - 38847-3060. Share with your friends"
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.7251908396946565,
+          "recall": 0.8073654390934845,
+          "f1": 0.7640750670241286,
+          "support": 353,
+          "fp": 108,
+          "fn": 68
+        },
+        "fr": {
+          "precision": 0.6650366748166259,
+          "recall": 0.768361581920904,
+          "f1": 0.7129750982961992,
+          "support": 354,
+          "fp": 137,
+          "fn": 82
+        }
+      },
+      "leakage": {
+        "missed": 123,
+        "total": 707,
+        "percent": 17.397454031117398,
+        "documents": 113,
+        "rows": 500,
+        "values": 55,
+        "false_discovery": 0.3054862842892768
+      },
+      "token_accuracy": 0.9757498404594767,
+      "bio_f1": 0.7382372432074221
+    },
+    "hybrid": {
+      "micro": {
+        "precision": 0.5750605326876513,
+        "recall": 0.6718528995756718,
+        "f1": 0.6196999347684279,
+        "support": 707,
+        "fp": 351,
+        "fn": 232
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.7545126353790613,
+          "recall": 0.774074074074074,
+          "f1": 0.7641681901279708,
+          "support": 270,
+          "fp": 68,
+          "fn": 61
+        },
+        "EMAIL": {
+          "precision": 0.9122807017543859,
+          "recall": 0.9811320754716981,
+          "f1": 0.9454545454545454,
+          "support": 53,
+          "fp": 5,
+          "fn": 1
+        },
+        "PHONE": {
+          "precision": 0.18095238095238095,
+          "recall": 0.95,
+          "f1": 0.304,
+          "support": 40,
+          "fp": 172,
+          "fn": 2
+        },
+        "ADDRESS": {
+          "precision": 0.6153846153846154,
+          "recall": 0.6285714285714286,
+          "f1": 0.6219081272084805,
+          "support": 140,
+          "fp": 55,
+          "fn": 52
+        },
+        "IDENTIFIER": {
+          "precision": 0.6330935251798561,
+          "recall": 0.43137254901960786,
+          "f1": 0.5131195335276968,
+          "support": 204,
+          "fp": 51,
+          "fn": 116
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 209,
+          "EMAIL": 1,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 60
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 52,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 1
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 38,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 2
+        },
+        "ADDRESS": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 14,
+          "ADDRESS": 88,
+          "IDENTIFIER": 0,
+          "NONE": 38
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 102,
+          "ADDRESS": 0,
+          "IDENTIFIER": 88,
+          "NONE": 14
+        },
+        "NONE": {
+          "PERSON": 68,
+          "EMAIL": 4,
+          "PHONE": 56,
+          "ADDRESS": 55,
+          "IDENTIFIER": 51,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "fr-4657",
+          "offset": [
+            144,
+            162
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "nectez-vous avec nous au 60-581871-413480-0 \u00e0 13."
+        },
+        {
+          "id": "fr-53866",
+          "offset": [
+            8,
+            15
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Bonjour Maximus, bienvenue dans notre pr"
+        },
+        {
+          "id": "en-172837",
+          "offset": [
+            63,
+            71
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "occurred in your account 67136405, involving 0.6381m Baham"
+        },
+        {
+          "id": "fr-43996",
+          "offset": [
+            121,
+            131
+          ],
+          "gold": "ADDRESS",
+          "predicted": "PHONE",
+          "excerpt": " affaires du tribunal de 02120-6630 et du 31968848."
+        },
+        {
+          "id": "fr-43996",
+          "offset": [
+            138,
+            146
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "unal de 02120-6630 et du 31968848."
+        },
+        {
+          "id": "fr-31651",
+          "offset": [
+            117,
+            125
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "\u00e9rer des fonds du compte 00577440 pour couvrir les d\u00e9pense"
+        },
+        {
+          "id": "en-187823",
+          "offset": [
+            0,
+            5
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "88743 virtual lab sessions are"
+        },
+        {
+          "id": "en-197153",
+          "offset": [
+            112,
+            120
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "Account, Account Number: 03885110. Requested Amount: \u043b\u0432714"
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            4,
+            6
+          ],
+          "gold": "NONE",
+          "predicted": "PERSON",
+          "excerpt": "3. 'Kaci, votre carte mastercar"
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            4,
+            8
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "3. 'Kaci, votre carte mastercard "
+        },
+        {
+          "id": "fr-19986",
+          "offset": [
+            50,
+            66
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "tercard se terminant par 6341313038531751 a \u00e9t\u00e9 d\u00e9bit\u00e9e d'un monta"
+        },
+        {
+          "id": "en-176828",
+          "offset": [
+            90,
+            108
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "came through from device 63-611685-967320-0."
+        },
+        {
+          "id": "fr-2514",
+          "offset": [
+            151,
+            165
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "st stock\u00e9 \u00e0 l'adresse IP 241.123.29.249."
+        },
+        {
+          "id": "en-196951",
+          "offset": [
+            141,
+            150
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "-retina.org/ from County Londonderry. Please share it with "
+        },
+        {
+          "id": "en-189638",
+          "offset": [
+            188,
+            204
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "idelines to protect your 7827164098767101 and 149."
+        },
+        {
+          "id": "en-189638",
+          "offset": [
+            191,
+            204
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "lines to protect your 7827164098767101 and 149."
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.6218905472636815,
+          "recall": 0.7082152974504249,
+          "f1": 0.6622516556291391,
+          "support": 353,
+          "fp": 152,
+          "fn": 103
+        },
+        "fr": {
+          "precision": 0.5306603773584906,
+          "recall": 0.635593220338983,
+          "f1": 0.5784061696658098,
+          "support": 354,
+          "fp": 199,
+          "fn": 129
+        }
+      },
+      "leakage": {
+        "missed": 95,
+        "total": 707,
+        "percent": 13.437057991513438,
+        "documents": 93,
+        "rows": 500,
+        "values": 51,
+        "false_discovery": 0.42493946731234866
+      },
+      "token_accuracy": 0.9392995232553775,
+      "bio_f1": 0.619699934768428
+    }
+  },
+  "residual": {
+    "planted": [
+      {
+        "text": "info@example.org",
+        "flags": [
+          {
+            "start": 0,
+            "end": 16,
+            "type": "EMAIL",
+            "source": "merged",
+            "score": 0.8136541545391083
+          }
+        ]
+      },
+      {
+        "text": "ID-123456",
+        "flags": [
+          {
+            "start": 0,
+            "end": 9,
+            "type": "IDENTIFIER",
+            "source": "merged",
+            "score": 0.73259969552358
+          }
+        ]
+      },
+      {
+        "text": "+1 202 555 0100",
+        "flags": [
+          {
+            "start": 0,
+            "end": 15,
+            "type": "PHONE",
+            "source": "merged",
+            "score": 0.9129850963751475
+          }
+        ]
+      },
+      {
+        "text": "M\u00e9lia Sorrel",
+        "flags": [
+          {
+            "start": 1,
+            "end": 5,
+            "type": "PERSON",
+            "source": "ner",
+            "score": 0.5190170109272003
+          },
+          {
+            "start": 6,
+            "end": 8,
+            "type": "ADDRESS",
+            "source": "ner",
+            "score": 0.4845963418483734
+          },
+          {
+            "start": 8,
+            "end": 11,
+            "type": "PERSON",
+            "source": "ner",
+            "score": 0.5158142447471619
+          },
+          {
+            "start": 11,
+            "end": 12,
+            "type": "ADDRESS",
+            "source": "ner",
+            "score": 0.5543976426124573
+          }
+        ]
+      },
+      {
+        "text": "14 rue des Nuages",
+        "flags": []
+      }
+    ],
+    "flagged": 72,
+    "leaky_documents_flagged": 26,
+    "leaky_documents": 93
+  }
+}
