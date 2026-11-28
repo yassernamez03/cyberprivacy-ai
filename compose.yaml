@@ -1,0 +1,36 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5:latest}
+      ALLOWED_ORIGIN: http://127.0.0.1:5173
+      HF_HUB_OFFLINE: "1"
+    volumes:
+      - ./artifacts/models:/app/artifacts/models:ro
+      - ./artifacts/metrics:/app/artifacts/metrics:ro
+    tmpfs:
+      - /tmp
+    networks: [private]
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:5173:80"
+    networks: [private,default]
+    tmpfs:
+      - /var/cache/nginx
+  ollama:
+    image: ollama/ollama:0.18.3
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    volumes:
+      - weights:/root/.ollama
+    networks: [private,default]
+networks:
+  private:
+    internal: true
+volumes:
+  weights:
