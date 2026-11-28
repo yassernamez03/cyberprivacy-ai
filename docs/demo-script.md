@@ -1,0 +1,14 @@
+# Four-minute demonstration and recording plan
+
+Use a clean browser profile and fictional samples. Close unrelated windows, suppress notifications, check microphone level, record at 1080p, and keep the local services running. Confirm the selected weights, both evaluation tabs and the installed model before going offline. Use a legible zoom and rehearse file selection. Do not display private paths, server logs or real samples.
+
+| Time | Picture and action | Narration |
+| --- | --- | --- |
+| 0:00–0:35 | Show the scanner, local API status and Settings. | A user wants to ask a question without sharing their personal details. We detect and review sensitive spans locally. The server controls which version reaches the model. |
+| 0:35–1:30 | Import samples/fr/avis.pdf. Scan, inspect scores and the rules. Select Léa Mirabel if missing. Use Add selection and confirm PERSON at [11,22). | The detector missed this fictional French name in our acceptance run. Check actual output before adding it. A rule has no probability. |
+| 1:30–2:15 | Accept the email, ID and manual name. Save. Inspect both panes. Check residuals, review any alerts, approve and open the exported TXT. | The regenerated text retains the day and time. An empty warning list cannot certify privacy. |
+| 2:15–3:05 | Open chat. Use French and ask “Quel jour aura lieu la réunion ?” Inspect the proposed request and send. Expand the sent request and compare the citation to its excerpt. | The proposal contains masked text and a checked question. Show what the model actually returns, including refusal or blocking if that occurs. |
+| 3:05–3:45 | Show test metrics, switch from B to hybrid and open prompt results. | B is more exact. Adding rules covers more sensitive characters and also increases overmasking. Both prompts got 13 of 20 test cases correct by our rubric. B provided better grounding. |
+| 3:45–4:00 | Clear the session and return to import. | Review remains necessary. The second check missed many residuals. Our evidence is limited to these synthetic examples. |
+
+Record the complete sequence, trim to four minutes and play back the exported file once. Verify duration, narration, readability, absence of private information and that every claimed result is visible. This plan is separate from the slide talk. No video file is included.
