@@ -1,21 +1,20 @@
-"""Train the classifier, then compare against a trainable top transformer block."""
+"""Compare a frozen encoder with top-block or full fine-tuning."""
 
 import json
 import random
 import time
 import platform
 import hashlib
-from pathlib import Path
 import numpy as np
 import torch
 import transformers
 from transformers import AutoTokenizer, AutoModelForTokenClassification
 from backend.app.detection import BIO, predict
 from .metrics import sweep
-from .prepare_dataset import DIR, OUT
+from .prepare_dataset import DIR, OUT, ROOT
 from .download import MODEL, BASE
 
-MODELS = Path("artifacts/models")
+MODELS = ROOT / "models"
 CONFIG = dict(seed=42, batch=24, epochs=3, max_length=256, head_lr=0.003, layer_lr=4e-5)
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 torch.set_num_threads(min(8, torch.get_num_threads()))
@@ -60,7 +59,14 @@ def batches(rows, tok):
         )
 
 
-def train():
+def train(*, full=False, models=MODELS, out=OUT):
+    if full and DEVICE != "cuda":
+        raise RuntimeError("Full GPU run requires CUDA-enabled PyTorch.")
+    config = CONFIG.copy()
+    if full:
+        config.update(
+            layer_lr=2e-5, full_head_lr=3e-4, encoder="full", precision="float32"
+        )
     train, valid = load("train"), load("validation")
     tok = AutoTokenizer.from_pretrained("artifacts/base", local_files_only=True)
     assert tok.is_fast
@@ -80,15 +86,20 @@ def train():
             local_files_only=True,
             attn_implementation="eager",
         ).to(DEVICE)
-        model.distilbert.requires_grad_(False)
+        tune_all = full and name == "B"
+        model.distilbert.requires_grad_(tune_all)
         top = model.distilbert.transformer.layer[-1]
-        groups = [dict(params=model.classifier.parameters(), lr=CONFIG["head_lr"])]
+        head_lr = config["full_head_lr"] if tune_all else config["head_lr"]
+        groups = [dict(params=model.classifier.parameters(), lr=head_lr)]
         if name == "B":
-            top.requires_grad_(True)
-            groups.append(dict(params=top.parameters(), lr=CONFIG["layer_lr"]))
+            encoder = model.distilbert if tune_all else top
+            encoder.requires_grad_(True)
+            groups.append(dict(params=encoder.parameters(), lr=config["layer_lr"]))
         optim = torch.optim.AdamW(groups)
         model.eval()
-        if not cache:
+        if full:
+            torch.cuda.reset_peak_memory_stats()
+        if not full and not cache:
             with torch.no_grad():
                 for i, (x, y) in enumerate(batches_list):
                     hidden = model.distilbert(
@@ -102,23 +113,29 @@ def train():
         best = -1
         history = []
         for epoch in range(CONFIG["epochs"]):
-            model.eval()
+            model.train(tune_all)
             model.dropout.train()
-            if name == "B":
+            if name == "B" and not full:
                 top.train()
-            order = list(range(len(cache)))
+            order = list(range(len(batches_list)))
             random.shuffle(order)
             for i in order:
-                prev, h, attn, y = cache[i]
                 optim.zero_grad()
-                if name == "B":
-                    h = top(prev.to(DEVICE), attn_mask=attn)[0]
-                logits = model.classifier(model.dropout(h.to(DEVICE)))
+                if full:
+                    x, y = batches_list[i]
+                    logits = model(**x).logits
+                else:
+                    prev, h, attn, y = cache[i]
+                    if name == "B":
+                        h = top(prev.to(DEVICE), attn_mask=attn)[0]
+                    logits = model.classifier(model.dropout(h.to(DEVICE)))
                 loss = torch.nn.functional.cross_entropy(
                     logits.flatten(0, 1), y.flatten()
                 )
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                torch.nn.utils.clip_grad_norm_(
+                    model.parameters(), 1.0, error_if_nonfinite=True
+                )
                 optim.step()
             model.eval()
             pred = predict(model, tok, [r["text"] for r in valid], CONFIG["batch"])
@@ -128,7 +145,7 @@ def train():
             print(name, epoch + 1, choice, flush=True)
             if choice["f2"] > best:
                 best = choice["f2"]
-                folder = MODELS / name
+                folder = models / name
                 model.save_pretrained(folder, safe_serialization=True)
                 tok.save_pretrained(folder)
                 records[name] = dict(epoch=epoch + 1, curve=curve, choice=choice)
@@ -136,9 +153,17 @@ def train():
             seconds=time.perf_counter() - start,
             history=history,
             sha256=hashlib.sha256(
-                (MODELS / name / "model.safetensors").read_bytes()
+                (models / name / "model.safetensors").read_bytes()
             ).hexdigest(),
         )
+        if full:
+            records[name].update(
+                trainable_parameters=sum(
+                    p.numel() for p in model.parameters() if p.requires_grad
+                ),
+                peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                cuda=torch.version.cuda,
+            )
         del model, optim
     winner = max(records, key=lambda k: records[k]["choice"]["f2"])
     chosen = records[winner]
@@ -151,7 +176,7 @@ def train():
             "threshold"
         ],
         runs=records,
-        config=CONFIG,
+        config=config,
         torch=torch.__version__,
         transformers=transformers.__version__,
         device=torch.cuda.get_device_name()
@@ -159,7 +184,7 @@ def train():
         else platform.processor(),
         python=platform.python_version(),
     )
-    (OUT / "selection.json").write_text(json.dumps(meta, indent=2))
+    (out / "selection.json").write_text(json.dumps(meta, indent=2))
 
 
 if __name__ == "__main__":

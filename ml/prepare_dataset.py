@@ -3,13 +3,16 @@
 from collections import Counter, defaultdict
 import hashlib
 import json
+import os
 import random
 import re
 from pathlib import Path
 from .download import DATA, CORPUS
 
-DIR = Path("artifacts/data")
-OUT = Path("artifacts/metrics")
+ROOT = Path(os.getenv("ML_ROOT", "artifacts"))
+DIR = ROOT / "data"
+OUT = ROOT / "metrics"
+RAW = Path("artifacts/data")
 LABELS = {
     "PERSON": "FIRSTNAME MIDDLENAME LASTNAME",
     "ADDRESS": "BUILDINGNUMBER STREET SECONDARYADDRESS ZIPCODE CITY",
@@ -47,7 +50,19 @@ def convert(r, lang):
     return dict(id=f"{lang}-{r['id']}", text=text, lang=lang, gold=spans, words=words)
 
 
-def prepare(size=2500):
+def prepare(size=2500, *, exclude_previous=False):
+    DIR.mkdir(exist_ok=True, parents=True)
+    excluded = set()
+    if exclude_previous:
+        assert DIR.resolve() != RAW.resolve()
+        previous = json.loads(Path("artifacts/metrics/manifest.json").read_text())
+        for name, info in previous["splits"].items():
+            file = RAW / (name + ".json")
+            assert hashlib.sha256(file.read_bytes()).hexdigest() == info["sha256"]
+            excluded.update(
+                r["id"] for r in json.loads(file.read_text(encoding="utf8"))
+            )
+        assert len(excluded) == 5000
     out = {k: [] for k in ("train", "validation", "test")}
     rng = random.Random(42)
     stats = Counter()
@@ -57,7 +72,7 @@ def prepare(size=2500):
     kept = []
     for lang, name in [("en", "english_pii_43k"), ("fr", "french_pii_62k")]:
         pool = []
-        with (DIR / (name + ".jsonl")).open(encoding="utf8") as f:
+        with (RAW / (name + ".jsonl")).open(encoding="utf8") as f:
             for line in f:
                 stats[lang + "_rows"] += 1
                 r = json.loads(line)
@@ -71,17 +86,20 @@ def prepare(size=2500):
                 else:
                     pool.append(row)
         rng.shuffle(pool)
+        # Seed the same deduplication index with every previously used template.
+        pool.sort(key=lambda r: r["id"] not in excluded)
         chosen = []
         for row in pool:
             key = " ".join(row["text"].lower().split())
             w = row.pop("words")
             template = " ".join(w)
-            if key in seen or template in templates:
+            prior = row["id"] in excluded
+            if not prior and (key in seen or template in templates):
                 stats["duplicate"] += 1
                 continue
             grams = set(zip(w, w[1:], w[2:]))
             shortlist = Counter(i for g in grams for i in index[g])
-            if any(
+            if not prior and any(
                 2 * c >= 0.80 * (len(grams) + kept[i]) for i, c in shortlist.items()
             ):
                 stats["near_duplicate"] += 1
@@ -91,6 +109,9 @@ def prepare(size=2500):
             kept.append(len(grams))
             templates.add(template)
             seen.add(key)
+            if prior:
+                stats["excluded_prior"] += 1
+                continue
             chosen.append(row)
             if len(chosen) == size:
                 break
@@ -103,6 +124,7 @@ def prepare(size=2500):
                 if i < size * 0.9
                 else "test"
             ].append(row)
+    assert stats["excluded_prior"] == len(excluded)
     manifest = dict(
         source=CORPUS,
         revision=DATA,
