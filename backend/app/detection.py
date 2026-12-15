@@ -6,6 +6,7 @@ from functools import lru_cache
 from fastapi import HTTPException
 
 ROOT = Path(__file__).resolve().parents[2]
+RUN = Path(os.getenv("NER_RUN", ROOT / "artifacts/release"))
 TYPES = ("PERSON", "EMAIL", "PHONE", "ADDRESS", "IDENTIFIER")
 BIO = ["O"] + [prefix + "-" + k for k in TYPES for prefix in ("B", "I")]
 PATTERNS = {
@@ -48,13 +49,31 @@ def combine(items):
     return sorted(result, key=lambda x: (x["start"], -x["end"]))
 
 
+def hybrid(ner, structured):
+    """A phone-shaped substring inside a known entity adds no new coverage."""
+    return combine(
+        ner
+        + [
+            x
+            for x in structured
+            if x["type"] != "PHONE"
+            or not any(
+                y["type"] != "PHONE"
+                and y["start"] <= x["start"]
+                and x["end"] <= y["end"]
+                for y in ner
+            )
+        ]
+    )
+
+
 def automatic(items):
     # For benchmarks and question sanitization, cover the union of conflicts.
     out = []
     for x in combine(items):
         if out and x["start"] < out[-1]["end"]:
             out[-1]["end"] = max(out[-1]["end"], x["end"])
-            if x["source"] != "ner":
+            if x["source"] != "ner" and x["type"] != "PHONE":
                 out[-1]["type"] = x["type"]
         else:
             out.append(x)
@@ -63,14 +82,21 @@ def automatic(items):
 
 def mask(text, items):
     names = {k: {} for k in TYPES}
+    reserved = set(TAG.findall(text))
     parts = []
     i = 0
     for x in sorted(items, key=lambda x: x["start"]):
         a, b, k = x["start"], x["end"], x["type"]
         if not i <= a < b <= len(text):
             raise HTTPException(422, "conflict")
-        n = names[k].setdefault(text[a:b], len(names[k]) + 1)
-        parts.extend([text[i:a], f"[{k}_{n:02d}]"])
+        value = text[a:b]
+        if value not in names[k]:
+            n = len(names[k]) + 1
+            while f"[{k}_{n:02d}]" in reserved:
+                n += 1
+            names[k][value] = f"[{k}_{n:02d}]"
+            reserved.add(names[k][value])
+        parts.extend([text[i:a], names[k][value]])
         i = b
     return "".join(parts) + text[i:]
 
@@ -122,9 +148,7 @@ def predict(model, tok, texts, batch=12):
 def engine():
     import hashlib
 
-    path = Path(
-        os.getenv("NER_THRESHOLDS_PATH", ROOT / "artifacts/metrics/selection.json")
-    )
+    path = Path(os.getenv("NER_THRESHOLDS_PATH", RUN / "metrics/selection.json"))
     if not path.is_file():
         raise HTTPException(503, "ner")
     try:
@@ -133,9 +157,7 @@ def engine():
 
         torch.set_num_threads(min(6, os.cpu_count() or 1))
         meta = json.loads(path.read_text())
-        folder = Path(
-            os.getenv("NER_MODEL_PATH", ROOT / "artifacts/models" / meta["winner"])
-        )
+        folder = Path(os.getenv("NER_MODEL_PATH", RUN / "models" / meta["winner"]))
         with (folder / "model.safetensors").open("rb") as weights:
             if (
                 hashlib.file_digest(weights, "sha256").hexdigest()
@@ -161,11 +183,11 @@ def detect(text, residual=False):
     model, tok, meta = engine()
     clean = TAG.sub(lambda m: " " * len(m[0]), text) if residual else text
     candidates = predict(model, tok, [clean])[0]
-    return combine(
-        rules(clean)
-        + [
+    return hybrid(
+        [
             s
             for s in candidates
             if s["score"] >= meta["review" if residual else "threshold"]
-        ]
+        ],
+        rules(clean),
     )

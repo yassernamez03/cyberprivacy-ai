@@ -8,20 +8,20 @@ from seqeval.metrics import f1_score
 from sklearn.metrics import accuracy_score
 from itertools import chain
 from .metrics import measure
-from backend.app.detection import predict, rules, automatic, mask, combine
+from backend.app.detection import predict, rules, automatic, mask, hybrid
 from .prepare_dataset import DIR
 
 
-def evaluate():
-    meta = json.loads((OUT / "selection.json").read_text())
+def evaluate(*, models=MODELS, out=OUT, predictions_file=DIR / "predictions.json"):
+    meta = json.loads((out / "selection.json").read_text())
     rows = load("test")
     texts = list(Dataset.from_dict({"text": [r["text"] for r in rows]})["text"])
     predictions = {"rules": [automatic(rules(t)) for t in texts]}
     for k in sorted(["A", "B"], key=lambda k: k == meta["winner"]):
-        tok = AutoTokenizer.from_pretrained(MODELS / k, local_files_only=True)
+        tok = AutoTokenizer.from_pretrained(models / k, local_files_only=True)
         model = (
             AutoModelForTokenClassification.from_pretrained(
-                MODELS / k, local_files_only=True, use_safetensors=True
+                models / k, local_files_only=True, use_safetensors=True
             )
             .eval()
             .to(DEVICE)
@@ -32,7 +32,8 @@ def evaluate():
             for p in predict(model, tok, texts, 24)
         ]
     predictions["hybrid"] = [
-        automatic(a + rules(t)) for a, t in zip(predictions[meta["winner"]], texts)
+        automatic(hybrid(a, rules(t)))
+        for a, t in zip(predictions[meta["winner"]], texts)
     ]
     results = {k: measure(rows, v, True) for k, v in predictions.items()}
     offsets = tok(texts, return_offsets_mapping=True)["offset_mapping"]
@@ -64,7 +65,7 @@ def evaluate():
 
     remaining = [TAG.sub(lambda m: " " * len(m[0]), t) for t in safe] + planted
     checks = [
-        combine([s for s in p if s["score"] >= meta["review"]] + rules(t))
+        hybrid([s for s in p if s["score"] >= meta["review"]], rules(t))
         for t, p in zip(remaining, predict(model, tok, remaining, 24))
     ]
     leaks = [
@@ -74,31 +75,61 @@ def evaluate():
         )
         for r, p in zip(rows, predictions["hybrid"])
     ]
+    # Count direct hits on still-visible gold characters, separately from
+    # documents with unrelated flags. Mask replacement changes offsets.
+    direct = partial = incomplete = 0
+    for row, spans, sanitized, flags in zip(
+        rows, predictions["hybrid"], safe, checks[: len(rows)], strict=True
+    ):
+        positions = {}
+        cursor = offset = 0
+        placeholders = iter(TAG.finditer(sanitized))
+        for s in spans:
+            for i in range(cursor, s["start"]):
+                positions[i] = i + offset
+            replacement = next(placeholders)
+            assert replacement.start() == s["start"] + offset
+            cursor = s["end"]
+            offset = replacement.end() - cursor
+        for i in range(cursor, len(row["text"])):
+            positions[i] = i + offset
+        flagged = {i for f in flags for i in range(f["start"], f["end"])}
+        for a, b, _ in row["gold"]:
+            exposed = {positions[i] for i in range(a, b) if i in positions}
+            if exposed:
+                incomplete += 1
+                direct += exposed.issubset(flagged)
+                partial += bool(exposed & flagged)
+    assert incomplete == results["hybrid"]["leakage"]["missed"]
     residual = dict(
+        exposed_spans=incomplete,
+        fully_flagged=direct,
+        any_overlap=partial,
         planted=[dict(text=t, flags=v) for t, v in zip(planted, checks[len(rows) :])],
         flagged=sum(map(bool, checks[: len(rows)])),
         leaky_documents_flagged=sum(bool(p) and bad for p, bad in zip(checks, leaks)),
         leaky_documents=sum(leaks),
     )
     report = dict(
-        version=1,
+        version=2,
+        policy="ner-contained-phone-v2",
         date=datetime.now(timezone.utc).isoformat(),
         manifest=json.loads((OUT / "manifest.json").read_text()),
         selection=meta,
         results=results,
         residual=residual,
     )
-    (DIR / "predictions.json").write_text(
+    predictions_file.write_text(
         json.dumps(dict(ids=[r["id"] for r in rows], predictions=predictions))
     )
-    with (OUT / "ner.csv").open("w", newline="") as f:
+    with (out / "ner.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["model", "class", *results["rules"]["micro"]])
         for k, v in results.items():
             print(k, v["micro"], v["leakage"])
             for label, m in dict(micro=v["micro"], **v["classes"]).items():
                 w.writerow([k, label, *m.values()])
-    (OUT / "ner.json").write_text(json.dumps(report, indent=2))
+    (out / "ner.json").write_text(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
