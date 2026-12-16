@@ -21,10 +21,16 @@ EXAMPLES = [
 
 
 def run():
+    examples = EXAMPLES.copy()
+    for row in json.loads(
+        Path("frontend/src/examples.json").read_text(encoding="utf8")
+    ):
+        assert Path(row["path"]).read_text(encoding="utf8") == row["text"]
+        examples.append((row["path"], row["values"]))
     actual = []
     with TestClient(app, headers={"X-Privacy": "1"}) as c:
         c.post("/api/v1/sessions").raise_for_status()
-        for file, values in EXAMPLES:
+        for file, values in examples:
             path = Path(file)
             mime = "application/pdf" if file.endswith("pdf") else "text/plain"
             d = (

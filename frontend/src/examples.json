@@ -1,0 +1,68 @@
+[
+  {
+    "path": "samples/en/notice.txt",
+    "lang": "en",
+    "en": "Administrative letter",
+    "fr": "Courrier administratif",
+    "text": "Registration for Milo Sandford, ID-973421.\nThe library opens on Wednesday.",
+    "values": {
+      "PERSON": "Milo Sandford",
+      "IDENTIFIER": "ID-973421"
+    }
+  },
+  {
+    "path": "samples/fr/support.txt",
+    "lang": "fr",
+    "en": "Technical assistance",
+    "fr": "Assistance technique",
+    "text": "Demande de Jules Avril. Courriel : jules@example.org.\nLe dépannage est prévu jeudi.",
+    "values": {
+      "PERSON": "Jules Avril",
+      "EMAIL": "jules@example.org"
+    }
+  },
+  {
+    "path": "samples/en/resume.txt",
+    "lang": "en",
+    "en": "Résumé",
+    "fr": "CV",
+    "text": "Elena Willow · elena@example.org\nSkills include Python and technical writing.",
+    "values": {
+      "PERSON": "Elena Willow",
+      "EMAIL": "elena@example.org"
+    }
+  },
+  {
+    "path": "samples/fr/resume.txt",
+    "lang": "fr",
+    "en": "Résumé",
+    "fr": "CV",
+    "text": "Maëlle Rivière · maelle@example.org\nCompétences en analyse de données et en rédaction.",
+    "values": {
+      "PERSON": "Maëlle Rivière",
+      "EMAIL": "maelle@example.org"
+    }
+  },
+  {
+    "path": "samples/en/clinic.txt",
+    "lang": "en",
+    "en": "Clinic appointment",
+    "fr": "Rendez-vous médical",
+    "text": "Appointment for Owen Fern, +1 202 555 0142.\nReception opens at eight.",
+    "values": {
+      "PERSON": "Owen Fern",
+      "PHONE": "+1 202 555 0142"
+    }
+  },
+  {
+    "path": "samples/fr/clinic.txt",
+    "lang": "fr",
+    "en": "Clinic appointment",
+    "fr": "Rendez-vous médical",
+    "text": "Rendez-vous pour Alba Clair, ID-413057.\nLe secrétariat ouvre à huit heures.",
+    "values": {
+      "PERSON": "Alba Clair",
+      "IDENTIFIER": "ID-413057"
+    }
+  }
+]
