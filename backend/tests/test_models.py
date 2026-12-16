@@ -4,7 +4,7 @@ import pytest
 
 
 @pytest.mark.skipif(
-    not Path("artifacts/metrics/selection.json").is_file(),
+    not Path("artifacts/release/metrics/selection.json").is_file(),
     reason="Run ml.train first",
 )
 def test_actual_detector():

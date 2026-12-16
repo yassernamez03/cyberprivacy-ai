@@ -2,7 +2,7 @@ import asyncio
 import json
 from typing import Literal
 from . import workflow as flow, chat
-from .detection import engine
+from .detection import engine, RUN
 import os
 import secrets
 import time
@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
-from .extraction import parse, canonical, SIZE, PAGES, LIMIT
+from .extraction import clean_pdf, parse, canonical, SIZE, PAGES, LIMIT
 
 ROOT = Path(__file__).resolve().parents[2]
 TTL = int(os.getenv("SESSION_TTL_SECONDS", "1800"))
@@ -32,6 +32,7 @@ class Session:
     preflight: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
     generation: int = 0
+    parked: dict = field(default_factory=dict)
     requests: deque = field(default_factory=deque)
 
     def revoke(self):
@@ -109,10 +110,12 @@ async def guard(r: Request, call_next):
         if (
             s
             and r.method != "GET"
-            and len(flow.encoded([s.doc, s.snapshot, s.history, s.preflight])) > CAP
+            and len(flow.encoded([s.doc, s.snapshot, s.history, s.preflight, s.parked]))
+            > CAP
         ):
             s.revoke()
             s.doc.clear()
+            s.parked.clear()
             return error("limit", 413)
     except Exception:
         return error("failure", 500)
@@ -175,6 +178,7 @@ def ingest(s, text, name):
     if len(text.encode()) * 4 > CAP:
         raise HTTPException(413, "limit")
     s.revoke()
+    s.parked.clear()
     s.doc = dict(
         id=token(),
         revision=token(),
@@ -206,19 +210,82 @@ async def paste(r: Request, b: Paste):
     return ingest(session(r), canonical(b.text), "text.txt")
 
 
+def view(s):
+    if not s.parked:
+        return s.doc or None
+    docs = [s.doc] + [v[0] for v in s.parked.values()]
+    return dict(
+        s.doc,
+        queue=sorted(
+            [
+                dict(id=d["id"], name=d["name"], state=d["state"], index=d["index"])
+                for d in docs
+            ],
+            key=lambda v: v["index"],
+        ),
+    )
+
+
+@api.post("/documents/batch")
+async def batch(r: Request, files: list[UploadFile]):
+    s = session(r)
+    if not 2 <= len(files) <= 4 or sum(f.size or 0 for f in files) > SIZE:
+        raise HTTPException(413, "batch_limit")
+    staged = []
+    for index, f in enumerate(files):
+        data = await f.read(SIZE + 1)
+        doc = ingest(
+            Session(),
+            parse(f.filename or "", f.content_type or "", data),
+            (f.filename or "")[-140:],
+        )
+        staged.append(dict(doc, index=index))
+    if len(flow.encoded(staged)) > CAP:
+        raise HTTPException(413, "limit")
+    if session(r) is not s:
+        raise HTTPException(401, "expired")
+    s.revoke()
+    s.doc = staged[0]
+    s.parked = {d["id"]: (d, {}) for d in staged[1:]}
+    return view(s)
+
+
+@api.post("/documents/{id}/activate")
+async def activate(r: Request, id: str, b: flow.Revision):
+    s = session(r)
+    if id not in s.parked:
+        raise HTTPException(404, "missing")
+    if b.revision != s.doc["revision"]:
+        raise HTTPException(409, "stale")
+    s.parked[s.doc["id"]] = (s.doc, s.snapshot.copy())
+    s.revoke()
+    s.doc, s.snapshot = s.parked.pop(id)
+    return view(s)
+
+
 @api.get("/documents/current")
 async def current(r: Request):
-    return session(r).doc or None
+    return view(session(r))
 
 
 @api.get("/health")
 @api.get("/models")
 async def health():
     try:
-        model = engine()[2]["winner"]
+        meta = engine()[2]
+        model = meta["winner"]
     except HTTPException:
         model = None
-    return dict(size=SIZE, pages=PAGES, limit=LIMIT, ner=model, **await chat.status())
+    return dict(
+        size=SIZE,
+        pages=PAGES,
+        limit=LIMIT,
+        ner=model,
+        threshold=meta["threshold"] if model else None,
+        review=meta["review"] if model else None,
+        checkpoint=meta["runs"][model]["sha256"] if model else None,
+        **await chat.status(),
+    )
 
 
 def target(r, id, b):
@@ -228,33 +295,51 @@ def target(r, id, b):
 
 
 @api.post("/documents/{id}/scan")
-async def scan(r: Request, id: str, b: flow.Revision):
-    return flow.scan(target(r, id, b))
+async def scan(r: Request, id: str, b: flow.Scan):
+    s = target(r, id, b)
+    flow.scan(s, b.sensitivity)
+    return view(s)
 
 
 @api.put("/documents/{id}/review")
 async def review(r: Request, id: str, b: flow.Review):
-    return flow.review(target(r, id, b), b)
+    s = target(r, id, b)
+    flow.review(s, b)
+    return view(s)
 
 
 @api.post("/documents/{id}/residual-check")
 async def residual(r: Request, id: str, b: flow.Revision):
-    return flow.residual(target(r, id, b))
+    s = target(r, id, b)
+    flow.residual(s)
+    return view(s)
 
 
 @api.post("/documents/{id}/approve")
 async def approve(r: Request, id: str, b: flow.Approval):
-    return flow.approve(target(r, id, b), b)
+    s = target(r, id, b)
+    flow.approve(s, b)
+    return view(s)
 
 
 @api.get("/documents/{id}/export")
 async def export(
-    r: Request, id: str, format: Literal["txt"] = "txt", revision: str | None = None
+    r: Request,
+    id: str,
+    format: Literal["txt", "pdf"] = "txt",
+    revision: str | None = None,
 ):
     s = session(r)
     flow.owned(s, id, revision)
+    text = flow.approved(s)["masked"]
+    if format == "pdf":
+        return Response(
+            clean_pdf(text),
+            media_type="application/pdf",
+            headers={"Content-Disposition": 'attachment; filename="sanitized.pdf"'},
+        )
     return Response(
-        flow.approved(s)["masked"],
+        text,
         media_type="text/plain",
         headers={"Content-Disposition": 'attachment; filename="sanitized.txt"'},
     )
@@ -331,7 +416,7 @@ async def download(r: Request, format: Literal["json"] = "json"):
 @api.get("/evaluation")
 @api.get("/evaluation/prompts")
 async def evaluation(r: Request):
-    folder = ROOT / "artifacts/metrics"
+    folder = RUN / "metrics"
     p = (
         folder / "prompts.json"
         if r.url.path.endswith("prompts")
