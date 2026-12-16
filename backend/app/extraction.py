@@ -63,3 +63,39 @@ def parse(name: str, mime: str, data: bytes):
         raise
     except Exception:
         raise HTTPException(422, "invalid") from None
+
+
+def clean_pdf(text):
+    """Rebuild only approved text, with no original objects or metadata."""
+    import unicodedata
+
+    font = pdf.Font("helv")
+    text = unicodedata.normalize("NFC", text.expandtabs(4))
+    if any(c != "\n" and not font.has_glyph(ord(c)) for c in text):
+        raise HTTPException(422, "glyph")
+    with pdf.open() as doc:
+        y = 820
+        for paragraph in text.split("\n"):
+            lines = []
+            width = 0
+            start = 0
+            for i, c in enumerate(paragraph):
+                step = font.glyph_advance(ord(c)) * 11
+                if width + step > 490:
+                    lines.append(paragraph[start:i])
+                    start = i
+                    width = 0
+                width += step
+            lines.append(paragraph[start:])
+            for line in lines:
+                if y > 790:
+                    if len(doc) >= PAGES:
+                        raise HTTPException(413, "pdf_limit")
+                    page = doc.new_page(width=595, height=842)
+                    y = 55
+                if line:
+                    writer = pdf.TextWriter(page.rect)
+                    writer.append((50, y), line, font=font, fontsize=11)
+                    writer.write_text(page)
+                y += 16
+        return doc.tobytes(garbage=4, deflate=True)
