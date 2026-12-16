@@ -168,6 +168,7 @@ async def main():
                 row = dict(
                     **{k: v for k, v in case.items() if k != "text"},
                     variant=v,
+                    instruction=plan["payload"]["messages"][0]["content"],
                     context=plan["context"],
                     sent=plan["question"],
                     **result,
@@ -189,7 +190,8 @@ async def main():
             )
     assert (await chat.status())["digest"] == status["digest"]
     report = dict(
-        version=1,
+        version=2,
+        detector=w.engine()[2]["runs"][w.engine()[2]["winner"]]["sha256"],
         date=datetime.now(timezone.utc).isoformat(),
         status=status,
         settings=plan["payload"]["options"],

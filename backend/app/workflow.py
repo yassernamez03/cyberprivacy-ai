@@ -2,6 +2,8 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import secrets
+import unicodedata
+import regex
 from collections import Counter
 from typing import Literal
 from fastapi import HTTPException
@@ -14,6 +16,10 @@ token = secrets.token_urlsafe
 class Revision(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     revision: str
+
+
+class Scan(Revision):
+    sensitivity: Literal["standard", "review"] = "standard"
 
 
 class Edit(BaseModel):
@@ -78,7 +84,7 @@ def update(s, rows):
     return d
 
 
-def scan(s):
+def scan(s, sensitivity="standard"):
     s.revoke()
     d = s.doc
     d.update(
@@ -90,8 +96,15 @@ def scan(s):
         detected=0,
         conflicts=[],
     )
-    items = detect(d["text"])
-    d.update(detected=len(items), model=engine()[2]["winner"])
+    d["sensitivity"] = sensitivity
+    items = detect(d["text"], sensitivity == "review")
+    meta = engine()[2]
+    winner = meta["winner"]
+    d.update(
+        detected=len(items),
+        model=winner,
+        checkpoint=meta.get("runs", {}).get(winner, {}).get("sha256"),
+    )
     return update(s, [dict(x, id=token(), decision="pending") for x in items])
 
 
@@ -137,18 +150,39 @@ def secrets_in(s):
     return {d["text"][x["start"] : x["end"]] for x in accepted(d)}
 
 
-def check(s, text):
-    import re
-
-    flags = detect(text, True)
-    clean = TAG.sub(lambda m: " " * len(m[0]), text)
-    for value in secrets_in(s):
-        if len(value.strip()) < 2:
+def folded(text):
+    """Map normalized, case-folded matches back to original code points."""
+    chunks, offsets = [], []
+    for m in regex.finditer(r"\X", text):
+        chars = unicodedata.normalize("NFKC", m[0]).casefold()
+        if chars.isspace() or chars in ("\u200b", "\ufeff"):
             continue
-        for m in re.finditer(re.escape(value), clean, re.I):
-            if not any(x["start"] <= m.start() and x["end"] >= m.end() for x in flags):
-                flags.append(dict(span(*m.span(), "IDENTIFIER"), source="repeat"))
-    return flags
+        chunks.append(chars)
+        offsets.extend([m.span()] * len(chars))
+    return "".join(chunks), offsets
+
+
+def check(s, text):
+    flags = detect(text, True)
+    # Placeholders form hard boundaries. Normalization must never join
+    # the two sides of an already masked value.
+    clean = TAG.sub(lambda m: "\0" * len(m[0]), text)
+    haystack, positions = folded(clean)
+    repeats = set()
+    for value in secrets_in(s):
+        needle = folded(value)[0]
+        if len(needle) < 2:
+            continue
+        i = haystack.find(needle)
+        while i >= 0:
+            repeats.add((positions[i][0], positions[i + len(needle) - 1][1]))
+            if len(repeats) > 1500:
+                raise HTTPException(413, "limit")
+            i = haystack.find(needle, i + 1)
+    flags = [f for f in flags if (f["start"], f["end"]) not in repeats]
+    return flags + [
+        dict(span(a, b, "IDENTIFIER"), source="repeat") for a, b in sorted(repeats)
+    ]
 
 
 def residual(s):
@@ -211,6 +245,7 @@ def report(s):
     return dict(
         state=d.get("state", "empty"),
         model=d.get("model"),
+        checkpoint=d.get("checkpoint"),
         detected=d.get("detected", 0),
         selected=len(accepted(d)) if d else 0,
         types=Counter(x["type"] for x in accepted(d)) if d else {},

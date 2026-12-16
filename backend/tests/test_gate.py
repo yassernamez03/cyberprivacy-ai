@@ -127,3 +127,25 @@ def test_conflicts():
         [dict(span(i, i + 4, "PERSON"), decision="pending", id=str(i)) for i in [0, 1]],
     )
     assert len(s.doc["conflicts"]) == 2
+
+
+def test_revoke_during_model_lookup(gate, monkeypatch):
+    c, d, _, _ = gate
+    body = dict(question="Which day?", revision=d["revision"], lang="en")
+    plan = c.post(U + "chat/preflight", json=body).json()
+
+    async def status():
+        main.sessions[c.cookies["cp"]].revoke()
+        return {"installed": True}
+
+    async def unexpected(payload):
+        pytest.fail("The revoked plan must not be sent")
+
+    monkeypatch.setattr(chat, "status", status)
+    monkeypatch.setattr(chat, "_generate", unexpected)
+    assert (
+        c.post(
+            U + "chat/messages", json=dict(id=plan["id"], revision=d["revision"])
+        ).status_code
+        == 409
+    )
