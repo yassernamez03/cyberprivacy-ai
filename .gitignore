@@ -11,6 +11,9 @@ playwright-report/
 *.log
 artifacts/*
 !artifacts/metrics/
+!artifacts/release/
+artifacts/release/*
+!artifacts/release/metrics/
 tmp/
 *.zip
 *.tsbuildinfo
