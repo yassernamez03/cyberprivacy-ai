@@ -8,7 +8,7 @@ import {
   ScanText,
   ShieldCheck,
 } from "lucide-react";
-import { api, slice, type Doc, type Span } from "./api";
+import { api, slice, type Doc, type Health, type Span } from "./api";
 import { Button } from "./components/ui/button";
 
 export type Common = {
@@ -55,11 +55,13 @@ export function Review({
   save,
   change,
   ready,
+  health,
 }: Common & {
   d: Doc;
   save: (d: Doc) => void;
   change: () => void;
   ready: boolean;
+  health: Health;
 }) {
   const [rows, set] = useState(d.candidates),
     [dirty, edit] = useState(false),
@@ -67,10 +69,43 @@ export function Review({
     [kind, choose] = useState(""),
     [dismiss, ack] = useState<string[]>([]),
     [pane, show] = useState(false);
+  const [sensitivity, preset] = useState(d.sensitivity ?? "standard");
+  const scanOptions = (
+    <label className="row">
+      {t("Detection", "Détection")}
+      <select
+        aria-label={t("Sensitivity", "Sensibilité")}
+        value={sensitivity}
+        onChange={(e) =>
+          preset(e.target.value === "review" ? "review" : "standard")
+        }
+      >
+        <option value="standard">
+          {t("Standard", "Standard")} · {health.threshold}
+        </option>
+        <option value="review">
+          {t("High recall", "Rappel élevé")} · {health.review}
+        </option>
+      </select>
+    </label>
+  );
   const original = useRef<HTMLPreElement>(null);
   const chars = Array.from(d.text);
   const selected = rows.filter((x) => x.decision === "accepted"),
     pending = rows.filter((x) => x.decision === "pending");
+  const overlaps = new Set<string>();
+  let previous: Span | undefined;
+  for (const item of [...rows].sort((a, b) => a.start - b.start)) {
+    if (item.decision === "rejected") continue;
+    if (previous && previous.end > item.start) {
+      overlaps.add(previous.id);
+      overlaps.add(item.id);
+    }
+    if (!previous || previous.end < item.end) previous = item;
+  }
+  const conflict = [...selected]
+    .sort((a, b) => a.start - b.start)
+    .some((x, i, all) => i > 0 && all[i - 1].end > x.start);
   const confirmed = d.state === "approved" && !dirty,
     checked = d.state === "checked" && !dirty;
   const path = "documents/" + d.id + "/";
@@ -150,6 +185,39 @@ export function Review({
   );
   return (
     <div className="stack">
+      {d.queue && (
+        <div className="stack">
+          <div className="row tabs">
+            {d.queue.map((x) => (
+              <button
+                key={x.id}
+                aria-pressed={x.id === d.id}
+                disabled={dirty || x.id === d.id}
+                onClick={() =>
+                  run(async () =>
+                    save(
+                      await api<Doc>("documents/" + x.id + "/activate", {
+                        revision: d.revision,
+                      }),
+                    ),
+                  )
+                }
+              >
+                {x.index + 1} · {x.name}{" "}
+                {x.state === "approved" && (
+                  <ShieldCheck aria-label={t("Approved", "Approuvé")} />
+                )}
+              </button>
+            ))}
+          </div>
+          <small>
+            {t(
+              "Save edits before switching. Switching clears chat. Each file needs separate approval.",
+              "Enregistrez avant de changer de fichier. Le chat sera effacé. Chaque fichier exige une approbation.",
+            )}
+          </small>
+        </div>
+      )}
       <div className="spread">
         <div className="row">
           <FileText />
@@ -173,13 +241,28 @@ export function Review({
       {d.state === "imported" ? (
         <>
           <pre className="card">{d.text}</pre>
-          <Button disabled={!ready} onClick={() => call("scan")}>
+          {scanOptions}
+          <Button
+            disabled={!ready}
+            onClick={() => call("scan", { sensitivity })}
+          >
             <ScanText />
             {t("Scan document", "Analyser le document")}
           </Button>
         </>
       ) : (
         <>
+          <small>
+            {t("Active preset", "Préréglage actif")} ·{" "}
+            {d.sensitivity === "review"
+              ? t("High recall", "Rappel élevé")
+              : "Standard"}{" "}
+            ·{" "}
+            {t(
+              "Changing presets requires a rescan.",
+              "Un changement nécessite une nouvelle analyse.",
+            )}
+          </small>
           <div className="stats">
             {[
               t("Detected", "Détectées"),
@@ -250,7 +333,22 @@ export function Review({
           <div className="spread">
             <h3>{t("Review entities", "Vérifier les entités")}</h3>
             <div className="row">
-              <Button variant="outline" onClick={() => call("scan")}>
+              {scanOptions}
+              <Button
+                variant="outline"
+                disabled={!ready || dirty}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      t(
+                        "Rescan and discard decisions, approval and chat?",
+                        "Réanalyser et supprimer les décisions, l’approbation et le chat ?",
+                      ),
+                    )
+                  )
+                    void call("scan", { sensitivity });
+                }}
+              >
                 {t("Rescan", "Réanalyser")}
               </Button>
               <Button
@@ -301,6 +399,14 @@ export function Review({
               {t("Reject pending", "Rejeter les suggestions")}
             </Button>
           </div>
+          {overlaps.size > 0 && (
+            <p className="warning" role="alert">
+              {t(
+                "Overlapping suggestions. Adjust the boundaries or keep only one mask.",
+                "Suggestions superposées. Ajustez les limites ou conservez un seul masque.",
+              )}
+            </p>
+          )}
           <div>
             {visible.map((x) => (
               <div key={x.id} className="entity" id={x.id} tabIndex={-1}>
@@ -318,8 +424,7 @@ export function Review({
                       )[x.source]
                     }{" "}
                     {x.score?.toFixed(3)}{" "}
-                    {d.conflicts.includes(x.id) &&
-                      t("Overlap", "Chevauchement")}
+                    {overlaps.has(x.id) && t("Overlap", "Chevauchement")}
                   </small>
                 </div>
                 <select
@@ -402,6 +507,7 @@ export function Review({
             <div className="row">
               {dirty ? (
                 <Button
+                  disabled={conflict}
                   onClick={() =>
                     call("review", {
                       edits: rows.map(({ id, type, start, end, decision }) => ({
@@ -437,6 +543,31 @@ export function Review({
                   onClick={() => call("residual-check")}
                 >
                   {t("Run residual check", "Vérifier les résidus")}
+                </Button>
+              )}
+              {confirmed && (
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    run(async () => {
+                      const res = await fetch(
+                        "/api/v1/" +
+                          path +
+                          "export?format=pdf&revision=" +
+                          d.revision,
+                        { cache: "no-store" },
+                      );
+                      if (!res.ok) throw Error((await res.json()).error.code);
+                      const url = URL.createObjectURL(await res.blob());
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = "sanitized.pdf";
+                      a.click();
+                      setTimeout(() => URL.revokeObjectURL(url), 10000);
+                    })
+                  }
+                >
+                  <Download /> PDF
                 </Button>
               )}
               {confirmed ? (

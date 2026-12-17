@@ -1,3 +1,4 @@
+import examples from "./examples.json";
 import { useRef, useState } from "react";
 import {
   Upload,
@@ -16,7 +17,7 @@ export function Import({
 }: {
   t: Translator;
   h: Health;
-  load: (v: string | File) => void;
+  load: (v: string | File | File[]) => void;
 }) {
   const [paste, set] = useState(false),
     [value, edit] = useState(""),
@@ -81,8 +82,8 @@ export function Import({
             onDrop={(e) => {
               e.preventDefault();
               drag(false);
-              const f = e.dataTransfer.files[0];
-              if (f) load(f);
+              const files = Array.from(e.dataTransfer.files);
+              if (files.length) load(files);
             }}
           >
             <div className="stamp">
@@ -91,7 +92,9 @@ export function Import({
             <h3>{t("Drop a file here", "Déposez un fichier ici")}</h3>
             <p>
               {t("Text-based PDF or UTF-8 TXT", "PDF texte ou TXT UTF-8")} ·{" "}
-              {h.size / 1048576} MB · {h.pages} pages
+              {h.size / 1048576} MB{" "}
+              {t("total · up to 4 files", "au total · 4 fichiers maximum")} ·{" "}
+              {h.pages} pages
             </p>
             <Button onClick={() => pick.current?.click()}>
               {t("Choose file", "Choisir un fichier")}
@@ -99,11 +102,12 @@ export function Import({
             <input
               hidden
               type="file"
+              multiple
               ref={pick}
               accept=".txt,.pdf"
               onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) load(f);
+                const files = Array.from(e.target.files ?? []);
+                if (files.length) load(files);
                 e.target.value = "";
               }}
             />
@@ -152,6 +156,33 @@ export function Import({
           </button>
         ))}
       </div>
+      <details className="stack">
+        <summary>
+          {t("More fictional examples", "Autres exemples fictifs")}
+        </summary>
+        <div className="grid2">
+          {examples.map((x) => (
+            <button
+              className="sample"
+              key={x.path}
+              onClick={() =>
+                load(
+                  new File([x.text], x.path.split("/").pop()!, {
+                    type: "text/plain",
+                  }),
+                )
+              }
+            >
+              <FileText />
+              <span>
+                {t(x.en, x.fr)}
+                <small>{x.lang === "fr" ? "Français" : "English"} · TXT</small>
+              </span>
+              <ArrowUpRight />
+            </button>
+          ))}
+        </div>
+      </details>
     </>
   );
 }

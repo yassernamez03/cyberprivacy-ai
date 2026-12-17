@@ -18,12 +18,17 @@ export type Doc = {
   flags: Span[];
   detected: number;
   conflicts: string[];
+  sensitivity?: "standard" | "review";
+  queue?: { id: string; name: string; state: string; index: number }[];
 };
 export type Health = {
   size: number;
   pages: number;
   limit: number;
   ner?: string;
+  review?: number;
+  threshold?: number;
+  checkpoint?: string;
   ollama?: boolean;
   installed?: boolean;
   model?: string;

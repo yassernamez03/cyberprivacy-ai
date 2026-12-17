@@ -106,12 +106,23 @@ function App() {
       wait(false);
     }
   }
-  function load(value: string | File) {
+  function load(value: string | File | File[]) {
     void run(async () => {
       const data = new FormData();
-      if (typeof value !== "string") data.append("file", value);
+      const files =
+        typeof value === "string" ? [] : Array.isArray(value) ? value : [value];
+      if (
+        files.length > 4 ||
+        (h && files.reduce((a, f) => a + f.size, 0) > h.size)
+      )
+        throw Error("batch_limit");
+      files.forEach((f) => data.append(files.length > 1 ? "files" : "file", f));
       const d = await api<Doc>(
-        typeof value === "string" ? "documents/text" : "documents",
+        typeof value === "string"
+          ? "documents/text"
+          : files.length > 1
+            ? "documents/batch"
+            : "documents",
         typeof value === "string" ? { text: value } : data,
       );
       client.setQueryData(["document", nonce], d);
@@ -136,6 +147,18 @@ function App() {
   }, [session]);
   const d = doc.data;
   const messages: Record<string, string> = {
+    glyph: t(
+      "Some characters cannot be printed safely. Download TXT instead.",
+      "Certains caractères ne peuvent pas être imprimés. Téléchargez le TXT.",
+    ),
+    pdf_limit: t(
+      "Too many pages for PDF. Use TXT.",
+      "Trop de pages pour le PDF. Utilisez le TXT.",
+    ),
+    batch_limit: t(
+      "Choose up to four files within the total upload limit.",
+      "Choisissez au maximum quatre fichiers dans la limite totale indiquée.",
+    ),
     conflict: t(
       "Invalid bounds or overlapping masks. Keep one or adjust the range.",
       "Positions incorrectes ou masques superposés. Ajustez les limites.",
@@ -273,8 +296,8 @@ function App() {
           <form method="dialog" className="stack">
             <h3>
               {t(
-                "Clear document and chat?",
-                "Effacer le document et le chat ?",
+                "Clear all documents and chat?",
+                "Effacer tous les documents et le chat ?",
               )}
             </h3>
             <div className="row">
@@ -340,6 +363,7 @@ function App() {
                       d={d}
                       run={run}
                       ready={!!h.ner}
+                      health={h}
                       save={(v) => client.setQueryData(["document", nonce], v)}
                       change={() => dialog.current?.showModal()}
                     />
@@ -367,6 +391,12 @@ function App() {
                         <option value="dark">{t("Dark", "Sombre")}</option>
                       </select>
                     </div>
+                    <p>
+                      NER · {h?.ner} · {h?.checkpoint?.slice(0, 12)} <br />
+                      {t("Standard threshold", "Seuil standard")} ·{" "}
+                      {h?.threshold} · {t("High recall", "Rappel élevé")} ·{" "}
+                      {h?.review}
+                    </p>
                     <p>
                       Ollama · {h?.model} ·{" "}
                       {h?.installed
