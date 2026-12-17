@@ -202,6 +202,7 @@ export function Chat({
 type Report = {
   state: string;
   model: string | null;
+  checkpoint?: string;
   detected: number;
   selected: number;
   types: Record<string, number>;
@@ -239,6 +240,7 @@ export function Reports({ t }: { t: Translator }) {
           {[
             [t("Status", "État"), states[r.state]],
             ["NER", r.model],
+            ["SHA-256", r.checkpoint?.slice(0, 16)],
             [t("Detected", "Détectées"), r.detected],
             [t("Selected", "Sélectionnées"), r.selected],
             ...Object.entries(r.types),

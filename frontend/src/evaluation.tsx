@@ -45,6 +45,7 @@ type Ner = {
   selection: {
     winner: string;
     base: string;
+    config: { encoder?: string };
     device: string;
     threshold: number;
     review: number;
@@ -55,6 +56,9 @@ type Ner = {
   };
   results: Record<string, Result>;
   residual: {
+    fully_flagged?: number;
+    exposed_spans?: number;
+    any_overlap?: number;
     leaky_documents_flagged: number;
     leaky_documents: number;
     flagged: number;
@@ -162,8 +166,10 @@ function Detector({ n, t }: { n: Ner; t: Translator }) {
         <p>
           A · {t("Frozen encoder", "Encodeur gelé")} (
           {Math.round(s.runs.A.seconds)} s) · B ·{" "}
-          {t("Last block tuned", "Dernier bloc ajusté")} (
-          {Math.round(s.runs.B.seconds)} s)
+          {s.config.encoder === "full"
+            ? t("Fully fine-tuned", "Ajustement complet")
+            : t("Last block tuned", "Dernier bloc ajusté")}{" "}
+          ({Math.round(s.runs.B.seconds)} s)
         </p>
         <div className="plot">
           <ResponsiveContainer width="100%" height={250}>
@@ -305,6 +311,17 @@ function Detector({ n, t }: { n: Ner; t: Translator }) {
           {n.residual.planted.filter((p) => p.flags.length).length}/
           {n.residual.planted.length}
         </p>
+        {n.residual.exposed_spans !== undefined && (
+          <p>
+            {t(
+              "Missed spans fully flagged on rescan",
+              "Segments manqués entièrement signalés au second passage",
+            )}{" "}
+            · {n.residual.fully_flagged}/{n.residual.exposed_spans} ·{" "}
+            {t("Any overlap", "Au moins un caractère signalé")} ·{" "}
+            {n.residual.any_overlap}/{n.residual.exposed_spans}
+          </p>
+        )}
         <small>
           {t(
             "Synthetic benchmark. Unmapped labels and indirect identifiers can be missed.",
@@ -412,7 +429,7 @@ export function Evaluation({ t }: { t: Translator }) {
       ) : !data ? (
         <section className="card">
           <h3>{t("Evaluation required", "Évaluation requise")}</h3>
-          <code>python -m ml.evaluate{tab ? "_prompts" : ""}</code>
+          <code>python -m ml.release {tab ? "prompts" : "evaluate"}</code>
         </section>
       ) : "results" in data ? (
         <Detector t={t} n={data} />
