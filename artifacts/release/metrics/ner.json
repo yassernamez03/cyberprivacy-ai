@@ -1,0 +1,1580 @@
+{
+  "version": 2,
+  "policy": "ner-contained-phone-v2",
+  "date": "2026-12-21T20:14:12.532179+00:00",
+  "manifest": {
+    "source": "ai4privacy/pii-masking-200k",
+    "revision": "7c22e6816b8fc24b7781e9f4e22016c698842dd0",
+    "license": "Ai4Privacy custom Free/Corporate",
+    "seed": 42,
+    "labels": {
+      "PERSON": "FIRSTNAME MIDDLENAME LASTNAME",
+      "ADDRESS": "BUILDINGNUMBER STREET SECONDARYADDRESS ZIPCODE CITY",
+      "EMAIL": "EMAIL",
+      "PHONE": "PHONENUMBER",
+      "IDENTIFIER": "SSN ACCOUNTNUMBER PHONEIMEI IBAN VEHICLEVIN CREDITCARDNUMBER"
+    },
+    "filters": {
+      "en_rows": 43501,
+      "negative_subsample": 26011,
+      "length": 56,
+      "excluded_prior": 5000,
+      "duplicate": 136,
+      "fr_rows": 61958,
+      "near_duplicate": 297
+    },
+    "splits": {
+      "train": {
+        "rows": 12000,
+        "languages": {
+          "fr": 6000,
+          "en": 6000
+        },
+        "counts": {
+          "PERSON": 6476,
+          "IDENTIFIER": 4544,
+          "ADDRESS": 3698,
+          "EMAIL": 1441,
+          "PHONE": 896
+        },
+        "sha256": "30fff86336a0baa3f166db8066bb887efce158aca42bed94ab86be9def73fd5d"
+      },
+      "validation": {
+        "rows": 1500,
+        "languages": {
+          "en": 750,
+          "fr": 750
+        },
+        "counts": {
+          "PERSON": 825,
+          "EMAIL": 153,
+          "IDENTIFIER": 578,
+          "ADDRESS": 472,
+          "PHONE": 115
+        },
+        "sha256": "b5e2088426dc72704855084d88baca36e3f54dab70f58137ed410c336da11a5f"
+      },
+      "test": {
+        "rows": 1500,
+        "languages": {
+          "fr": 750,
+          "en": 750
+        },
+        "counts": {
+          "PERSON": 846,
+          "ADDRESS": 480,
+          "EMAIL": 175,
+          "IDENTIFIER": 572,
+          "PHONE": 121
+        },
+        "sha256": "26d556eaea9d595961fbcf24afcd8d91b5b2c919814a78cfe5411a4d1f9b0c75"
+      }
+    }
+  },
+  "selection": {
+    "base": "distilbert/distilbert-base-multilingual-cased",
+    "revision": "45c032ab32cc946ad88a166f7cb282f58c753c2e",
+    "winner": "B",
+    "threshold": 0.6,
+    "review": 0.0,
+    "runs": {
+      "A": {
+        "epoch": 3,
+        "curve": [
+          {
+            "threshold": 0.0,
+            "precision": 0.45501451144792004,
+            "recall": 0.6584227718152124,
+            "f1": 0.53813882532418,
+            "support": 2143,
+            "fp": 1690,
+            "fn": 732,
+            "f2": 0.6043861903538079
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.4551612903225806,
+            "recall": 0.6584227718152124,
+            "f1": 0.5382414648102232,
+            "support": 2143,
+            "fp": 1689,
+            "fn": 732,
+            "f2": 0.6044379712131598
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.4713951154232185,
+            "recall": 0.6574895006999534,
+            "f1": 0.549103663289166,
+            "support": 2143,
+            "fp": 1580,
+            "fn": 734,
+            "f2": 0.6093763515266846
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.5451292246520875,
+            "recall": 0.6397573495100327,
+            "f1": 0.5886646629454702,
+            "support": 2143,
+            "fp": 1144,
+            "fn": 772,
+            "f2": 0.6182916929737531
+          },
+          {
+            "threshold": 0.75,
+            "precision": 0.6491037479630636,
+            "recall": 0.5576294913672422,
+            "f1": 0.5998995983935743,
+            "support": 2143,
+            "fp": 646,
+            "fn": 948,
+            "f2": 0.5738019782963604
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.7781531531531531,
+            "recall": 0.32244517032197856,
+            "f1": 0.4559551303200264,
+            "support": 2143,
+            "fp": 197,
+            "fn": 1452,
+            "f2": 0.3652219873150106
+          }
+        ],
+        "choice": {
+          "threshold": 0.6,
+          "precision": 0.5451292246520875,
+          "recall": 0.6397573495100327,
+          "f1": 0.5886646629454702,
+          "support": 2143,
+          "fp": 1144,
+          "fn": 772,
+          "f2": 0.6182916929737531
+        },
+        "seconds": 39.0117605000014,
+        "history": [
+          {
+            "threshold": 0.6,
+            "precision": 0.5487547488391726,
+            "recall": 0.6066262249183387,
+            "f1": 0.5762411347517731,
+            "support": 2143,
+            "fp": 1069,
+            "fn": 843,
+            "f2": 0.5940956036925327
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.493314058547163,
+            "recall": 0.6369575361642558,
+            "f1": 0.5560081466395111,
+            "support": 2143,
+            "fp": 1402,
+            "fn": 778,
+            "f2": 0.6019049298879973
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.5451292246520875,
+            "recall": 0.6397573495100327,
+            "f1": 0.5886646629454702,
+            "support": 2143,
+            "fp": 1144,
+            "fn": 772,
+            "f2": 0.6182916929737531
+          }
+        ],
+        "sha256": "4212b17951c0c3f3711c98192274dd7448e3c270c5d05d552df81e25a7816036",
+        "trainable_parameters": 8459,
+        "peak_allocated_bytes": 763264000,
+        "cuda": "12.8"
+      },
+      "B": {
+        "epoch": 3,
+        "curve": [
+          {
+            "threshold": 0.0,
+            "precision": 0.9546079779917469,
+            "recall": 0.971535230984601,
+            "f1": 0.9629972247918593,
+            "support": 2143,
+            "fp": 99,
+            "fn": 61,
+            "f2": 0.9681019250441737
+          },
+          {
+            "threshold": 0.3,
+            "precision": 0.9546079779917469,
+            "recall": 0.971535230984601,
+            "f1": 0.9629972247918593,
+            "support": 2143,
+            "fp": 99,
+            "fn": 61,
+            "f2": 0.9681019250441737
+          },
+          {
+            "threshold": 0.45,
+            "precision": 0.9550252409362092,
+            "recall": 0.9710685954269715,
+            "f1": 0.96298010180472,
+            "support": 2143,
+            "fp": 98,
+            "fn": 62,
+            "f2": 0.9678169472607199
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.9674267100977199,
+            "recall": 0.9701353243117126,
+            "f1": 0.9687791239515378,
+            "support": 2143,
+            "fp": 70,
+            "fn": 64,
+            "f2": 0.9695923887697042
+          },
+          {
+            "threshold": 0.75,
+            "precision": 0.9745403111739745,
+            "recall": 0.9645356976201587,
+            "f1": 0.9695121951219512,
+            "support": 2143,
+            "fp": 54,
+            "fn": 76,
+            "f2": 0.9665201533713644
+          },
+          {
+            "threshold": 0.9,
+            "precision": 0.9816602316602316,
+            "recall": 0.9491367242183855,
+            "f1": 0.9651245551601424,
+            "support": 2143,
+            "fp": 38,
+            "fn": 109,
+            "f2": 0.9554678692220969
+          }
+        ],
+        "choice": {
+          "threshold": 0.6,
+          "precision": 0.9674267100977199,
+          "recall": 0.9701353243117126,
+          "f1": 0.9687791239515378,
+          "support": 2143,
+          "fp": 70,
+          "fn": 64,
+          "f2": 0.9695923887697042
+        },
+        "seconds": 153.95449579999695,
+        "history": [
+          {
+            "threshold": 0.6,
+            "precision": 0.9369328493647913,
+            "recall": 0.9636024265048997,
+            "f1": 0.9500805152979066,
+            "support": 2143,
+            "fp": 139,
+            "fn": 78,
+            "f2": 0.9581477357089829
+          },
+          {
+            "threshold": 0.0,
+            "precision": 0.950207468879668,
+            "recall": 0.9617358842743817,
+            "f1": 0.9559369202226345,
+            "support": 2143,
+            "fp": 108,
+            "fn": 82,
+            "f2": 0.9594078763616052
+          },
+          {
+            "threshold": 0.6,
+            "precision": 0.9674267100977199,
+            "recall": 0.9701353243117126,
+            "f1": 0.9687791239515378,
+            "support": 2143,
+            "fp": 70,
+            "fn": 64,
+            "f2": 0.9695923887697042
+          }
+        ],
+        "sha256": "62570f91b2f52529b8b3bbd8c8e1936c80e2927feb69a56d20da50175d6fccc3",
+        "trainable_parameters": 134742539,
+        "peak_allocated_bytes": 3692495360,
+        "cuda": "12.8"
+      }
+    },
+    "config": {
+      "seed": 42,
+      "batch": 24,
+      "epochs": 3,
+      "max_length": 256,
+      "head_lr": 0.003,
+      "layer_lr": 2e-05,
+      "full_head_lr": 0.0003,
+      "encoder": "full",
+      "precision": "float32"
+    },
+    "torch": "2.9.1+cu128",
+    "transformers": "4.57.1",
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "python": "3.12.13"
+  },
+  "results": {
+    "rules": {
+      "micro": {
+        "precision": 0.39173967459324155,
+        "recall": 0.14266180492251596,
+        "f1": 0.20915469428666889,
+        "support": 2194,
+        "fp": 486,
+        "fn": 1881
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 846,
+          "fp": 0,
+          "fn": 846
+        },
+        "EMAIL": {
+          "precision": 0.9943181818181818,
+          "recall": 1.0,
+          "f1": 0.9971509971509972,
+          "support": 175,
+          "fp": 1,
+          "fn": 0
+        },
+        "PHONE": {
+          "precision": 0.1891891891891892,
+          "recall": 0.9256198347107438,
+          "f1": 0.3141654978962132,
+          "support": 121,
+          "fp": 480,
+          "fn": 9
+        },
+        "ADDRESS": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 480,
+          "fp": 0,
+          "fn": 480
+        },
+        "IDENTIFIER": {
+          "precision": 0.8387096774193549,
+          "recall": 0.045454545454545456,
+          "f1": 0.08623548922056384,
+          "support": 572,
+          "fp": 5,
+          "fn": 546
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 846
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 175,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 0
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 112,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 9
+        },
+        "ADDRESS": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 52,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 428
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 207,
+          "ADDRESS": 0,
+          "IDENTIFIER": 26,
+          "NONE": 339
+        },
+        "NONE": {
+          "PERSON": 0,
+          "EMAIL": 1,
+          "PHONE": 221,
+          "ADDRESS": 0,
+          "IDENTIFIER": 5,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "en-206495",
+          "offset": [
+            4,
+            10
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Dr. Wisozk, we've managed to reach "
+        },
+        {
+          "id": "en-206495",
+          "offset": [
+            64,
+            75
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "to our partner clinic in Enochcester. An expert in geriatric "
+        },
+        {
+          "id": "en-206495",
+          "offset": [
+            110,
+            126
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "t in geriatric medicine, Amanda Wilkinson, will be in touch via El"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            89,
+            103
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "quis sont s\u00e9curis\u00e9s sous 185.130.33.214, 3tHKYteNbiQHtXhd7HkvBft"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            140,
+            151
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "PHONE",
+          "excerpt": "QHtXhd7HkvBft7XKz8zwUyx, 350 47 5305. Les mises \u00e0 jour doiven"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            325,
+            333
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "vrait donner son accord. Apt. 599 est fournie comme adress"
+        },
+        {
+          "id": "en-182471",
+          "offset": [
+            9,
+            13
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Hey Mrs. Nico, I need you to log into "
+        },
+        {
+          "id": "en-182471",
+          "offset": [
+            91,
+            103
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "ment system using the IP 189.35.20.41. Let's discuss the curre"
+        },
+        {
+          "id": "fr-58810",
+          "offset": [
+            37,
+            43
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": " vous accueillir demain, Isabel! Votre stage en tant que"
+        },
+        {
+          "id": "fr-22962",
+          "offset": [
+            6,
+            9
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Salut Tia, je me pr\u00e9pare pour une "
+        },
+        {
+          "id": "fr-22962",
+          "offset": [
+            126,
+            131
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "z-nous nous rencontrer \u00e0 Tampa ce week-end?"
+        },
+        {
+          "id": "en-175333",
+          "offset": [
+            70,
+            79
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "nclude your primary care 29-047604-419487-7, which we requi"
+        },
+        {
+          "id": "en-175333",
+          "offset": [
+            70,
+            88
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "nclude your primary care 29-047604-419487-7, which we require for ve"
+        },
+        {
+          "id": "en-186430",
+          "offset": [
+            98,
+            111
+          ],
+          "gold": "PHONE",
+          "predicted": "NONE",
+          "excerpt": "nfirm your contact info ((110) 7472583 and Brant.Rogahn45@yahoo"
+        },
+        {
+          "id": "en-183947",
+          "offset": [
+            25,
+            41
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "Cancellation of event at Jerad Row, 46256. We will update soon wit"
+        },
+        {
+          "id": "en-207546",
+          "offset": [
+            5,
+            12
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Mrs. Witting, an expert in treating l"
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.43,
+          "recall": 0.1550946798917944,
+          "f1": 0.22796554009277667,
+          "support": 1109,
+          "fp": 228,
+          "fn": 937
+        },
+        "fr": {
+          "precision": 0.3533834586466165,
+          "recall": 0.12995391705069123,
+          "f1": 0.19002695417789758,
+          "support": 1085,
+          "fp": 258,
+          "fn": 944
+        }
+      },
+      "leakage": {
+        "missed": 1615,
+        "total": 2194,
+        "percent": 73.6098450319052,
+        "documents": 1252,
+        "rows": 1500,
+        "values": 1515,
+        "false_discovery": 0.6082603254067585
+      },
+      "token_accuracy": 0.885923619605372,
+      "bio_f1": 0.2091546942866689
+    },
+    "A": {
+      "micro": {
+        "precision": 0.5568932038834952,
+        "recall": 0.6536007292616226,
+        "f1": 0.6013839379324806,
+        "support": 2194,
+        "fp": 1141,
+        "fn": 760
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.7329411764705882,
+          "recall": 0.7364066193853428,
+          "f1": 0.7346698113207547,
+          "support": 846,
+          "fp": 227,
+          "fn": 223
+        },
+        "EMAIL": {
+          "precision": 0.6285714285714286,
+          "recall": 0.7542857142857143,
+          "f1": 0.6857142857142857,
+          "support": 175,
+          "fp": 78,
+          "fn": 43
+        },
+        "PHONE": {
+          "precision": 0.2947976878612717,
+          "recall": 0.4214876033057851,
+          "f1": 0.3469387755102041,
+          "support": 121,
+          "fp": 122,
+          "fn": 70
+        },
+        "ADDRESS": {
+          "precision": 0.5070175438596491,
+          "recall": 0.6020833333333333,
+          "f1": 0.5504761904761905,
+          "support": 480,
+          "fp": 281,
+          "fn": 191
+        },
+        "IDENTIFIER": {
+          "precision": 0.43911917098445596,
+          "recall": 0.5926573426573427,
+          "f1": 0.5044642857142857,
+          "support": 572,
+          "fp": 433,
+          "fn": 233
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 623,
+          "EMAIL": 1,
+          "PHONE": 0,
+          "ADDRESS": 3,
+          "IDENTIFIER": 0,
+          "NONE": 219
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 132,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 43
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 51,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 70
+        },
+        "ADDRESS": {
+          "PERSON": 1,
+          "EMAIL": 0,
+          "PHONE": 1,
+          "ADDRESS": 289,
+          "IDENTIFIER": 0,
+          "NONE": 189
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 339,
+          "NONE": 233
+        },
+        "NONE": {
+          "PERSON": 226,
+          "EMAIL": 77,
+          "PHONE": 121,
+          "ADDRESS": 278,
+          "IDENTIFIER": 433,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "en-206495",
+          "offset": [
+            64,
+            67
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "to our partner clinic in Enochcester. An expert in ge"
+        },
+        {
+          "id": "en-206495",
+          "offset": [
+            64,
+            75
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "to our partner clinic in Enochcester. An expert in geriatric "
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            39,
+            46
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "n de classe pour Savings Account. Les documents requis so"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            140,
+            146
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "QHtXhd7HkvBft7XKz8zwUyx, 350 47 5305. Les mises \u00e0 jour d"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            140,
+            151
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "QHtXhd7HkvBft7XKz8zwUyx, 350 47 5305. Les mises \u00e0 jour doiven"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            150,
+            151
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "Bft7XKz8zwUyx, 350 47 5305. Les mises \u00e0 jour doiven"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            235,
+            247
+          ],
+          "gold": "PHONE",
+          "predicted": "NONE",
+          "excerpt": "ember, contactez-nous au 05710.009294 pour toute pr\u00e9occupation"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            325,
+            329
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "vrait donner son accord. Apt. 599 est fournie comme ad"
+        },
+        {
+          "id": "fr-8103",
+          "offset": [
+            325,
+            333
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "vrait donner son accord. Apt. 599 est fournie comme adress"
+        },
+        {
+          "id": "fr-22962",
+          "offset": [
+            126,
+            131
+          ],
+          "gold": "ADDRESS",
+          "predicted": "NONE",
+          "excerpt": "z-nous nous rencontrer \u00e0 Tampa ce week-end?"
+        },
+        {
+          "id": "en-186430",
+          "offset": [
+            98,
+            111
+          ],
+          "gold": "PHONE",
+          "predicted": "NONE",
+          "excerpt": "nfirm your contact info ((110) 7472583 and Brant.Rogahn45@yahoo"
+        },
+        {
+          "id": "en-186430",
+          "offset": [
+            116,
+            140
+          ],
+          "gold": "EMAIL",
+          "predicted": "NONE",
+          "excerpt": " info ((110) 7472583 and Brant.Rogahn45@yahoo.com) and reach back."
+        },
+        {
+          "id": "en-186430",
+          "offset": [
+            121,
+            140
+          ],
+          "gold": "NONE",
+          "predicted": "EMAIL",
+          "excerpt": " ((110) 7472583 and Brant.Rogahn45@yahoo.com) and reach back."
+        },
+        {
+          "id": "en-207546",
+          "offset": [
+            5,
+            12
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Mrs. Witting, an expert in treating l"
+        },
+        {
+          "id": "en-207546",
+          "offset": [
+            9,
+            12
+          ],
+          "gold": "NONE",
+          "predicted": "PERSON",
+          "excerpt": "Mrs. Witting, an expert in treating l"
+        },
+        {
+          "id": "en-190812",
+          "offset": [
+            38,
+            43
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": " your submissions on the Jovanboro platform have been u"
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.5795190069821567,
+          "recall": 0.6735798016230838,
+          "f1": 0.6230191826522101,
+          "support": 1109,
+          "fp": 542,
+          "fn": 362
+        },
+        "fr": {
+          "precision": 0.5342146189735615,
+          "recall": 0.6331797235023041,
+          "f1": 0.5795023196963307,
+          "support": 1085,
+          "fp": 599,
+          "fn": 398
+        }
+      },
+      "leakage": {
+        "missed": 706,
+        "total": 2194,
+        "percent": 32.178669097538744,
+        "documents": 606,
+        "rows": 1500,
+        "values": 202,
+        "false_discovery": 0.44310679611650483
+      },
+      "token_accuracy": 0.9627611599145014,
+      "bio_f1": 0.6013839379324807
+    },
+    "B": {
+      "micro": {
+        "precision": 0.9686648501362398,
+        "recall": 0.9721969006381039,
+        "f1": 0.9704276615104641,
+        "support": 2194,
+        "fp": 69,
+        "fn": 61
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.9797619047619047,
+          "recall": 0.9728132387706856,
+          "f1": 0.9762752075919335,
+          "support": 846,
+          "fp": 17,
+          "fn": 23
+        },
+        "EMAIL": {
+          "precision": 0.9943181818181818,
+          "recall": 1.0,
+          "f1": 0.9971509971509972,
+          "support": 175,
+          "fp": 1,
+          "fn": 0
+        },
+        "PHONE": {
+          "precision": 0.9917355371900827,
+          "recall": 0.9917355371900827,
+          "f1": 0.9917355371900827,
+          "support": 121,
+          "fp": 1,
+          "fn": 1
+        },
+        "ADDRESS": {
+          "precision": 0.9373737373737374,
+          "recall": 0.9666666666666667,
+          "f1": 0.9517948717948718,
+          "support": 480,
+          "fp": 31,
+          "fn": 16
+        },
+        "IDENTIFIER": {
+          "precision": 0.9666666666666667,
+          "recall": 0.9632867132867133,
+          "f1": 0.9649737302977233,
+          "support": 572,
+          "fp": 19,
+          "fn": 21
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 823,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 2,
+          "IDENTIFIER": 0,
+          "NONE": 21
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 175,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 0
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 120,
+          "ADDRESS": 0,
+          "IDENTIFIER": 1,
+          "NONE": 0
+        },
+        "ADDRESS": {
+          "PERSON": 2,
+          "EMAIL": 0,
+          "PHONE": 1,
+          "ADDRESS": 464,
+          "IDENTIFIER": 0,
+          "NONE": 13
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 551,
+          "NONE": 21
+        },
+        "NONE": {
+          "PERSON": 15,
+          "EMAIL": 1,
+          "PHONE": 0,
+          "ADDRESS": 29,
+          "IDENTIFIER": 18,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "en-204513",
+          "offset": [
+            157,
+            173
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "mation like 435-76-6913, 8010030470660092, 411, or your 8OAP86arXh"
+        },
+        {
+          "id": "fr-44787",
+          "offset": [
+            70,
+            86
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "ns priv\u00e9es telles que le 5357783749159191 cach\u00e9es lors des transac"
+        },
+        {
+          "id": "fr-32085",
+          "offset": [
+            125,
+            129
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "onn\u00e9es de sant\u00e9 tels que 7069, 462-81-2711, etc."
+        },
+        {
+          "id": "en-174399",
+          "offset": [
+            72,
+            88
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "g your financial details 3662761908569283 870 TELTMPPT. Always con"
+        },
+        {
+          "id": "en-174399",
+          "offset": [
+            72,
+            92
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "g your financial details 3662761908569283 870 TELTMPPT. Always conside"
+        },
+        {
+          "id": "fr-41165",
+          "offset": [
+            273,
+            289
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "iales, veuillez utiliser 0975533723569655."
+        },
+        {
+          "id": "fr-21529",
+          "offset": [
+            195,
+            200
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "ase finale d'examen, MissPrice."
+        },
+        {
+          "id": "fr-21529",
+          "offset": [
+            196,
+            200
+          ],
+          "gold": "NONE",
+          "predicted": "PERSON",
+          "excerpt": "se finale d'examen, MissPrice."
+        },
+        {
+          "id": "en-199785",
+          "offset": [
+            38,
+            42
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "ter. Due to an incorrect 1004, I couldn't access your "
+        },
+        {
+          "id": "en-184444",
+          "offset": [
+            0,
+            9
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "Llewellyn,  Padberg, Osinski and C"
+        },
+        {
+          "id": "fr-53925",
+          "offset": [
+            115,
+            131
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "s\u00e9curis\u00e9 avec la maestro 3846534791365794 et le 991."
+        },
+        {
+          "id": "fr-51760",
+          "offset": [
+            301,
+            305
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": " divulgez pas votre code 5487 \u00e0 d'autres personnes."
+        },
+        {
+          "id": "fr-48693",
+          "offset": [
+            151,
+            167
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "bf4. N'oubliez pas votre 0612212428303830 pour une connexion s\u00e9cur"
+        },
+        {
+          "id": "fr-14033",
+          "offset": [
+            263,
+            279
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": ". Veuillez me fournir le 7121696278498713 des ordinateurs portable"
+        },
+        {
+          "id": "en-185104",
+          "offset": [
+            72,
+            83
+          ],
+          "gold": "PHONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": " send your suggestion to 021 2364581 using device with MAC ad"
+        },
+        {
+          "id": "en-207177",
+          "offset": [
+            84,
+            100
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "t to expire. Renew using 4177824695335183, maestro before the end "
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.9730215827338129,
+          "recall": 0.975653742110009,
+          "f1": 0.9743358847366052,
+          "support": 1109,
+          "fp": 30,
+          "fn": 27
+        },
+        "fr": {
+          "precision": 0.9642201834862385,
+          "recall": 0.9686635944700461,
+          "f1": 0.9664367816091954,
+          "support": 1085,
+          "fp": 39,
+          "fn": 34
+        }
+      },
+      "leakage": {
+        "missed": 42,
+        "total": 2194,
+        "percent": 1.9143117593436645,
+        "documents": 41,
+        "rows": 1500,
+        "values": 33,
+        "false_discovery": 0.031335149863760216
+      },
+      "token_accuracy": 0.995020818661428,
+      "bio_f1": 0.970427661510464
+    },
+    "hybrid": {
+      "micro": {
+        "precision": 0.9168103448275862,
+        "recall": 0.9694621695533272,
+        "f1": 0.9424014178112539,
+        "support": 2194,
+        "fp": 193,
+        "fn": 67
+      },
+      "classes": {
+        "PERSON": {
+          "precision": 0.9797619047619047,
+          "recall": 0.9728132387706856,
+          "f1": 0.9762752075919335,
+          "support": 846,
+          "fp": 17,
+          "fn": 23
+        },
+        "EMAIL": {
+          "precision": 0.9943181818181818,
+          "recall": 1.0,
+          "f1": 0.9971509971509972,
+          "support": 175,
+          "fp": 1,
+          "fn": 0
+        },
+        "PHONE": {
+          "precision": 0.4979253112033195,
+          "recall": 0.9917355371900827,
+          "f1": 0.6629834254143646,
+          "support": 121,
+          "fp": 121,
+          "fn": 1
+        },
+        "ADDRESS": {
+          "precision": 0.9373737373737374,
+          "recall": 0.9666666666666667,
+          "f1": 0.9517948717948718,
+          "support": 480,
+          "fp": 31,
+          "fn": 16
+        },
+        "IDENTIFIER": {
+          "precision": 0.9595070422535211,
+          "recall": 0.9527972027972028,
+          "f1": 0.956140350877193,
+          "support": 572,
+          "fp": 23,
+          "fn": 27
+        }
+      },
+      "matrix": {
+        "PERSON": {
+          "PERSON": 823,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 2,
+          "IDENTIFIER": 0,
+          "NONE": 21
+        },
+        "EMAIL": {
+          "PERSON": 0,
+          "EMAIL": 175,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 0,
+          "NONE": 0
+        },
+        "PHONE": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 120,
+          "ADDRESS": 0,
+          "IDENTIFIER": 1,
+          "NONE": 0
+        },
+        "ADDRESS": {
+          "PERSON": 2,
+          "EMAIL": 0,
+          "PHONE": 1,
+          "ADDRESS": 464,
+          "IDENTIFIER": 0,
+          "NONE": 13
+        },
+        "IDENTIFIER": {
+          "PERSON": 0,
+          "EMAIL": 0,
+          "PHONE": 0,
+          "ADDRESS": 0,
+          "IDENTIFIER": 545,
+          "NONE": 27
+        },
+        "NONE": {
+          "PERSON": 15,
+          "EMAIL": 1,
+          "PHONE": 120,
+          "ADDRESS": 29,
+          "IDENTIFIER": 22,
+          "NONE": 0
+        }
+      },
+      "examples": [
+        {
+          "id": "fr-8103",
+          "offset": [
+            89,
+            103
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "quis sont s\u00e9curis\u00e9s sous 185.130.33.214, 3tHKYteNbiQHtXhd7HkvBft"
+        },
+        {
+          "id": "en-182471",
+          "offset": [
+            91,
+            103
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "ment system using the IP 189.35.20.41. Let's discuss the curre"
+        },
+        {
+          "id": "en-190812",
+          "offset": [
+            81,
+            92
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": " have been updated. Your ID 82125733 will be necessary for ac"
+        },
+        {
+          "id": "en-190812",
+          "offset": [
+            84,
+            92
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "ve been updated. Your ID 82125733 will be necessary for ac"
+        },
+        {
+          "id": "fr-59234",
+          "offset": [
+            35,
+            50
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "e du syst\u00e8me \u00e0 l'adresse 135.217.170.210. Les enseignants qui ont"
+        },
+        {
+          "id": "fr-60040",
+          "offset": [
+            230,
+            245
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "n depuis les adresses IP 117.146.109.186 et 1ada:a03b:a019:5aea:e"
+        },
+        {
+          "id": "fr-28295",
+          "offset": [
+            187,
+            201
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": " d'utiliser l'adresse IP 214.52.211.103. Veuillez v\u00e9rifier aupr\u00e8"
+        },
+        {
+          "id": "en-204513",
+          "offset": [
+            157,
+            173
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "mation like 435-76-6913, 8010030470660092, 411, or your 8OAP86arXh"
+        },
+        {
+          "id": "en-183390",
+          "offset": [
+            276,
+            287
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "rivacy, using IP address 59.95.0.108 to login securely."
+        },
+        {
+          "id": "fr-44787",
+          "offset": [
+            70,
+            86
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "ns priv\u00e9es telles que le 5357783749159191 cach\u00e9es lors des transac"
+        },
+        {
+          "id": "fr-32085",
+          "offset": [
+            125,
+            129
+          ],
+          "gold": "NONE",
+          "predicted": "ADDRESS",
+          "excerpt": "onn\u00e9es de sant\u00e9 tels que 7069, 462-81-2711, etc."
+        },
+        {
+          "id": "fr-41507",
+          "offset": [
+            237,
+            250
+          ],
+          "gold": "NONE",
+          "predicted": "PHONE",
+          "excerpt": "8Z via ce lien donn\u00e9 par 203.28.99.120. Utilisez ZkHoUp1SrHQD p"
+        },
+        {
+          "id": "en-174399",
+          "offset": [
+            72,
+            88
+          ],
+          "gold": "IDENTIFIER",
+          "predicted": "NONE",
+          "excerpt": "g your financial details 3662761908569283 870 TELTMPPT. Always con"
+        },
+        {
+          "id": "en-174399",
+          "offset": [
+            72,
+            92
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "g your financial details 3662761908569283 870 TELTMPPT. Always conside"
+        },
+        {
+          "id": "fr-41165",
+          "offset": [
+            273,
+            289
+          ],
+          "gold": "NONE",
+          "predicted": "IDENTIFIER",
+          "excerpt": "iales, veuillez utiliser 0975533723569655."
+        },
+        {
+          "id": "fr-21529",
+          "offset": [
+            195,
+            200
+          ],
+          "gold": "PERSON",
+          "predicted": "NONE",
+          "excerpt": "ase finale d'examen, MissPrice."
+        }
+      ],
+      "languages": {
+        "en": {
+          "precision": 0.9285099052540913,
+          "recall": 0.9720468890892696,
+          "f1": 0.9497797356828194,
+          "support": 1109,
+          "fp": 83,
+          "fn": 31
+        },
+        "fr": {
+          "precision": 0.905090595340811,
+          "recall": 0.9668202764976959,
+          "f1": 0.9349376114081996,
+          "support": 1085,
+          "fp": 110,
+          "fn": 36
+        }
+      },
+      "leakage": {
+        "missed": 41,
+        "total": 2194,
+        "percent": 1.8687329079307202,
+        "documents": 40,
+        "rows": 1500,
+        "values": 33,
+        "false_discovery": 0.08318965517241379
+      },
+      "token_accuracy": 0.9855443122428555,
+      "bio_f1": 0.9424014178112539
+    }
+  },
+  "residual": {
+    "exposed_spans": 41,
+    "fully_flagged": 7,
+    "any_overlap": 17,
+    "planted": [
+      {
+        "text": "info@example.org",
+        "flags": [
+          {
+            "start": 0,
+            "end": 16,
+            "type": "EMAIL",
+            "source": "merged",
+            "score": 0.8515226046244303
+          }
+        ]
+      },
+      {
+        "text": "ID-123456",
+        "flags": [
+          {
+            "start": 0,
+            "end": 9,
+            "type": "IDENTIFIER",
+            "source": "merged",
+            "score": 0.6424505710601807
+          },
+          {
+            "start": 3,
+            "end": 7,
+            "type": "ADDRESS",
+            "source": "ner",
+            "score": 0.8556066751480103
+          },
+          {
+            "start": 8,
+            "end": 9,
+            "type": "ADDRESS",
+            "source": "ner",
+            "score": 0.4630412459373474
+          }
+        ]
+      },
+      {
+        "text": "+1 202 555 0100",
+        "flags": [
+          {
+            "start": 0,
+            "end": 15,
+            "type": "PHONE",
+            "source": "merged",
+            "score": 0.9974042375882467
+          }
+        ]
+      },
+      {
+        "text": "M\u00e9lia Sorrel",
+        "flags": [
+          {
+            "start": 0,
+            "end": 12,
+            "type": "PERSON",
+            "source": "ner",
+            "score": 0.9685745537281036
+          }
+        ]
+      },
+      {
+        "text": "14 rue des Nuages",
+        "flags": [
+          {
+            "start": 0,
+            "end": 2,
+            "type": "ADDRESS",
+            "source": "ner",
+            "score": 0.7043543457984924
+          }
+        ]
+      }
+    ],
+    "flagged": 49,
+    "leaky_documents_flagged": 17,
+    "leaky_documents": 40
+  }
+}
