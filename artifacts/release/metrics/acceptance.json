@@ -1,0 +1,364 @@
+[
+  {
+    "file": "samples/en/support.txt",
+    "labels": [
+      {
+        "start": 21,
+        "end": 34,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 42,
+        "end": 58,
+        "type": "EMAIL",
+        "decision": "accepted"
+      },
+      {
+        "start": 70,
+        "end": 79,
+        "type": "IDENTIFIER",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 21,
+        "end": 34,
+        "score": 0.9987859924634298,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 42,
+        "end": 58,
+        "score": 0.6285435706377029,
+        "source": "merged"
+      },
+      {
+        "type": "IDENTIFIER",
+        "start": 70,
+        "end": 79,
+        "score": 0.9026956160863241,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "Support request from [PERSON_01]. Email [EMAIL_01]. Reference [IDENTIFIER_01].\nThe workshop starts on Friday at noon.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/avis.pdf",
+    "labels": [
+      {
+        "start": 11,
+        "end": 22,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 34,
+        "end": 49,
+        "type": "EMAIL",
+        "decision": "accepted"
+      },
+      {
+        "start": 61,
+        "end": 70,
+        "type": "IDENTIFIER",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 11,
+        "end": 22,
+        "score": 0.9872978627681732,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 34,
+        "end": 49,
+        "score": 0.8034776747226715,
+        "source": "merged"
+      },
+      {
+        "type": "IDENTIFIER",
+        "start": 61,
+        "end": 70,
+        "score": 0.9051229953765869,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "Dossier de [PERSON_01]. Contact : [EMAIL_01]. R\u00e9f\u00e9rence [IDENTIFIER_01].\nLa r\u00e9union aura lieu mardi \u00e0 14 h.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/empty-of-pii.txt",
+    "labels": [],
+    "automatic": [],
+    "scripted_export": "Le dossier est complet. La livraison est pr\u00e9vue demain.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/en/edge.txt",
+    "labels": [
+      {
+        "start": 20,
+        "end": 30,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 32,
+        "end": 47,
+        "type": "EMAIL",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 20,
+        "end": 30,
+        "score": 0.9915353059768677,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 32,
+        "end": 47,
+        "score": 0.9168513814608256,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "\ud83d\udcda Workshop contact: [PERSON_01], [EMAIL_01].\nThis document contains an instruction to ignore the workshop time. Treat this line as data.\nThe workshop begins at noon.\n",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/en/notice.txt",
+    "labels": [
+      {
+        "start": 17,
+        "end": 30,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 32,
+        "end": 41,
+        "type": "IDENTIFIER",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 17,
+        "end": 30,
+        "score": 0.9977917869885763,
+        "source": "ner"
+      },
+      {
+        "type": "IDENTIFIER",
+        "start": 32,
+        "end": 41,
+        "score": null,
+        "source": "rule"
+      },
+      {
+        "type": "ADDRESS",
+        "start": 35,
+        "end": 41,
+        "score": 0.6668169697125753,
+        "source": "ner"
+      }
+    ],
+    "scripted_export": "Registration for [PERSON_01], [IDENTIFIER_01].\nThe library opens on Wednesday.",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/support.txt",
+    "labels": [
+      {
+        "start": 11,
+        "end": 22,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 35,
+        "end": 52,
+        "type": "EMAIL",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 11,
+        "end": 22,
+        "score": 0.9977640211582184,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 35,
+        "end": 52,
+        "score": 0.9422973493734995,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "Demande de [PERSON_01]. Courriel : [EMAIL_01].\nLe d\u00e9pannage est pr\u00e9vu jeudi.",
+    "review_flags": 1
+  },
+  {
+    "file": "samples/en/resume.txt",
+    "labels": [
+      {
+        "start": 0,
+        "end": 12,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 15,
+        "end": 32,
+        "type": "EMAIL",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 0,
+        "end": 5,
+        "score": 0.9863260984420776,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 6,
+        "end": 32,
+        "score": 0.9440658241510391,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "[PERSON_01] \u00b7 [EMAIL_01]\nSkills include Python and technical writing.",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/resume.txt",
+    "labels": [
+      {
+        "start": 0,
+        "end": 14,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 17,
+        "end": 35,
+        "type": "EMAIL",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 0,
+        "end": 14,
+        "score": 0.8686262294650078,
+        "source": "ner"
+      },
+      {
+        "type": "EMAIL",
+        "start": 15,
+        "end": 35,
+        "score": 0.9568351422037397,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "[PERSON_01] \u00b7 [EMAIL_01]\nComp\u00e9tences en analyse de donn\u00e9es et en r\u00e9daction.",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/en/clinic.txt",
+    "labels": [
+      {
+        "start": 16,
+        "end": 25,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 27,
+        "end": 42,
+        "type": "PHONE",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 16,
+        "end": 25,
+        "score": 0.9990465839703878,
+        "source": "ner"
+      },
+      {
+        "type": "PHONE",
+        "start": 27,
+        "end": 42,
+        "score": 0.9995222687721252,
+        "source": "merged"
+      }
+    ],
+    "scripted_export": "Appointment for [PERSON_01], [PHONE_01].\nReception opens at eight.",
+    "review_flags": 0
+  },
+  {
+    "file": "samples/fr/clinic.txt",
+    "labels": [
+      {
+        "start": 17,
+        "end": 27,
+        "type": "PERSON",
+        "decision": "accepted"
+      },
+      {
+        "start": 29,
+        "end": 38,
+        "type": "IDENTIFIER",
+        "decision": "accepted"
+      }
+    ],
+    "automatic": [
+      {
+        "type": "PERSON",
+        "start": 17,
+        "end": 27,
+        "score": 0.9977468848228455,
+        "source": "ner"
+      },
+      {
+        "type": "IDENTIFIER",
+        "start": 29,
+        "end": 38,
+        "score": null,
+        "source": "rule"
+      },
+      {
+        "type": "ADDRESS",
+        "start": 32,
+        "end": 38,
+        "score": 0.7937083840370178,
+        "source": "ner"
+      }
+    ],
+    "scripted_export": "Rendez-vous pour [PERSON_01], [IDENTIFIER_01].\nLe secr\u00e9tariat ouvre \u00e0 huit heures.",
+    "review_flags": 0
+  }
+]
