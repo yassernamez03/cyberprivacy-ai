@@ -91,9 +91,26 @@ test("real review, correction, approval, export and chat", async ({ page }) => {
   await expect(page.getByText("Session report")).toBeVisible();
   await page.getByRole("link", { name: "Model Evaluation" }).click();
   await expect(page.getByText(/Exact spans/)).toBeVisible();
+  const ner = JSON.parse(
+    readFileSync("../artifacts/release/metrics/ner.json", "utf8"),
+  );
+  const pct = (n: number) => (100 * n).toFixed(1) + "%";
+  await expect(page.locator("table").first()).toContainText(
+    pct(ner.results.B.micro.f1),
+  );
+  await expect(page.locator("table").first()).toContainText(
+    pct(ner.results.hybrid.micro.f1),
+  );
+  await expect(page.getByText(/Fully fine-tuned/)).toBeVisible();
   await page.screenshot({ path: "../tmp/evaluation.png", fullPage: true });
   await page.getByText("Prompts", { exact: true }).click();
   await expect(page.getByText(/Validation choice/)).toBeVisible();
+  const prompts = JSON.parse(
+    readFileSync("../artifacts/release/metrics/prompts.json", "utf8"),
+  );
+  await expect(page.locator("table").nth(1)).toContainText(
+    pct(prompts.metrics.test.B.accuracy),
+  );
 });
 
 test("French PDF on mobile, manual name, checked local question", async ({
@@ -137,4 +154,57 @@ test("French PDF on mobile, manual name, checked local question", async ({
   await page.screenshot({ path: "../tmp/mobile-chat.png", fullPage: true });
   await page.getByText("Effacer le chat").click();
   await expect(page.locator("article")).toHaveCount(0);
+});
+
+test("batch keeps approval separate and creates a fresh PDF", async ({
+  page,
+}) => {
+  page.on("dialog", (d) => d.accept());
+  const external: string[] = [];
+  await page.route("**/*", async (route) => {
+    const url = new URL(route.request().url());
+    if (
+      url.hostname !== "127.0.0.1" &&
+      ["http:", "https:"].includes(url.protocol)
+    ) {
+      external.push(url.hostname);
+      await route.abort();
+    } else await route.continue();
+  });
+  await page.goto("/scan");
+  await page
+    .locator("input[type=file]")
+    .setInputFiles(["../samples/fr/avis.pdf", "../samples/en/support.txt"]);
+  await page.getByLabel("Sensitivity").selectOption("review");
+  await page.getByText("Scan document", { exact: true }).click();
+  await expect(page.getByText(/Active preset · High recall/)).toBeVisible();
+  await page.getByText("Accept pending").click();
+  const nested = page
+    .locator(".entity")
+    .filter({ hasText: "Overlap" })
+    .filter({ hasText: "842" })
+    .filter({ hasNotText: "ID-" });
+  if (await nested.count()) {
+    await expect(page.getByText("Save review")).toBeDisabled();
+    await nested.getByLabel("Decision").selectOption("rejected");
+  }
+  await expect(
+    page.getByRole("button", { name: /2 · support/ }),
+  ).toBeDisabled();
+  await page.getByText("Save review").click();
+  await page.getByText("Run residual check").click();
+  await page.getByText("Approve reviewed text").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "PDF", exact: true }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("sanitized.pdf");
+  await file.saveAs("../tmp/sanitized.pdf");
+  await page.getByRole("button", { name: /2 · support/ }).click();
+  await expect(page.getByText("Scan document", { exact: true })).toBeVisible();
+  await expect(page.getByText("Open chat")).toHaveCount(0);
+  await page.getByRole("button", { name: /1 · avis/ }).click();
+  await expect(page.getByText("Open chat")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Open chat")).toBeVisible();
+  expect(external).toEqual([]);
 });
