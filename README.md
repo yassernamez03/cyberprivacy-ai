@@ -2,6 +2,12 @@
 
 A local teaching project for reviewing personal information in English and French. Use fictional documents in class. Masking can miss or distort important details. A successful check does not establish anonymity or legal compliance.
 
+## Current release
+
+The application loads the expanded experiment from **artifacts/release** by default. Model B was fully fine-tuned on the RTX 4070 Laptop GPU. Inference uses the CPU and does not require CUDA. On 1,500 fresh synthetic test documents, model B achieved 97.04% exact-span F1. The hybrid produced 94.24% and left 41 of 2,194 annotated spans incompletely masked. The second pass flagged all exposed characters in only seven of those spans. Check the original alongside the preview.
+
+The original CPU and GPU experiments remain under artifacts/models and artifacts/gpu. The current evaluation screen reads only the release metrics. To use a different complete run, export NER_RUN pointing to a directory containing both models and metrics before starting the API. The individual overrides in .env.example are intended for development.
+
 ## Start on this Windows machine
 
 Open PowerShell in this directory. Use two terminals. Keep the working directory at the repository root for Python.
@@ -17,7 +23,7 @@ npm run dev
 
 Open http://127.0.0.1:5173/scan using that exact host. If the services are already running, open the URL directly. Ollama runs on 127.0.0.1:11434. Launch Ollama or run `ollama serve` separately if necessary. The selected local model is `qwen2.5:latest`. Check `ollama list`. Only if missing, use `ollama pull qwen2.5:latest` as an online setup step. Use the installed local weights, disable cloud features and disconnect from the network before the classroom demonstration. The API loads NER weights on first use. Allow time for startup.
 
-Import a sample, select Scan document, then inspect every type and boundary. Adjust half-open positions or select missing text in Original and press Add selection. Resolve overlaps by keeping one suggestion and adjusting its boundaries. Accept or reject every pending row and save. Review the new preview. Run the residual check. Mask real omissions and check again. Dismiss only a verified false alarm. Explicitly approve the current version, download sanitized.txt or open chat. Inspect the proposed payload before sending. Questions are independent. A blocked answer remains hidden. Revisions revoke approval when saved. Clear session before leaving.
+Choose a fictional example, paste text or select up to four documents within the total upload limit. Each file has separate approval. Switching files clears the current chat and pending question. Choose Standard or High recall, select Scan document, then inspect every type and boundary. Adjust half-open positions or select missing text in Original and press Add selection. Resolve overlaps by keeping one suggestion and adjusting its boundaries. Accept or reject every pending row and save. Review the new preview. Run the residual check. Mask real omissions and check again. Dismiss only a verified false alarm. Explicitly approve the current version, download sanitized.txt or a new text-only sanitized.pdf, or open chat. Inspect the proposed payload before sending. Questions are independent. A blocked answer remains hidden. Revisions revoke approval when saved. Clear session before leaving. PDF export uses a limited font and a page limit. Use TXT when the PDF generator refuses a character or page count.
 
 ## Rebuild on another machine
 
@@ -32,20 +38,34 @@ npm ci --prefix frontend
 
 Alternatively use `uv venv --python 3.12` and `uv pip install -r backend/requirements.txt`. Environment variables in .env.example are optional. Export them in the terminal if overriding defaults. The application does not read .env automatically. If compatible trained weights are supplied, keep the models and metrics directories together. Otherwise reconstruct them below. Model weights, downloaded data, Python environments and npm caches are excluded from Git.
 
-## Reproduce the experiment
+## Reproduce the release
 
-Check the [AI4Privacy dataset terms](https://huggingface.co/datasets/ai4privacy/pii-masking-200k/blob/7c22e6816b8fc24b7781e9f4e22016c698842dd0/LICENSE) before downloading. This run is for academic use. Both downloads are explicit. No private document is part of training. Run the following in order, with the environment active. Stop the API during retraining and restart it to refresh the cached model. Archive a prior run before replacing its files.
+If you have the submission archive, use the included artifacts/release/models and metrics for inference. The source archive contains the metrics only. Rebuild the weights on a fresh extraction of the source archive. The training command refuses to replace existing weights. Keep the old and new directories separate.
+
+Read the [AI4Privacy dataset terms](https://huggingface.co/datasets/ai4privacy/pii-masking-200k/blob/7c22e6816b8fc24b7781e9f4e22016c698842dd0/LICENSE) before downloading. The corpus is used for an academic experiment. Run from the repository root with the CPU environment active. Preparation reproduces the first study's 5,000 IDs to exclude them and their matching templates from the expanded experiment.
 
 ```powershell
 python -m ml.download
 python -m ml.prepare_dataset
-python -m ml.train
-python -m ml.evaluate
-python -m ml.acceptance
-python -m ml.evaluate_prompts
+python -m ml.release prepare
 ```
 
-The downloader verifies hashes of the large objects and reuses completed range files. Rerun on a network interruption. Training runs A and B in sequence. The best checkpoints are under artifacts/models/A and B. See [experiment design](docs/data-and-model-card.md), [evaluation](docs/evaluation.md) and [verification log](docs/milestones.md). Repeating training on other hardware may change scores. Evaluation files are regenerated, never filled with placeholder metrics. Missing weights block approval and chat.
+For training on Windows x64 with NVIDIA hardware, create a separate CUDA environment once using uv and CPython 3.12. The 2.86 GB PyTorch wheel has a pinned checksum. Skip the first two commands if this environment already exists.
+
+```powershell
+uv venv --python 3.12 .cache/gpu
+uv pip install --python .cache/gpu/Scripts/python.exe -r ml/requirements-cu128.txt
+.\.cache\gpu\Scripts\python.exe -m ml.gpu --stage check
+.\.cache\gpu\Scripts\python.exe -m ml.release train
+.\.cache\gpu\Scripts\python.exe -m ml.release evaluate
+python -m ml.release acceptance
+python -m ml.release prompts
+python -m ml.release verify
+```
+
+For a fresh audit of supplied weights skip training. Run preparation and evaluation to reconstruct local predictions before verification. Keep a copy of supplied metrics before re-evaluating. Hardware can change floating-point outputs. The prompt comparison uses 60 real generations and needs the installed Ollama model. Acceptance runs scripted decisions with actual detector predictions. Neither task needs a running API.
+
+[Model and dataset card](docs/data-and-model-card.md) · [Evaluation protocol](docs/evaluation.md) · [Verification log](docs/milestones.md)
 
 ## Checks
 
@@ -59,20 +79,22 @@ $env:CHROME_CHANNEL='chrome'
 npm run e2e --prefix frontend
 ```
 
-The last check requires the running API with trained checkpoint, generated metrics, Chrome and Ollama. Playwright starts Vite if needed. For bundled Chromium instead, run `npx playwright install chromium` in frontend and unset CHROME_CHANNEL. Screenshots of fictional examples go in tmp. Raw OpenAPI schema is available at http://127.0.0.1:8000/openapi.json. There is no remote Swagger script.
+The last check requires a trained checkpoint, generated metrics, Chrome and Ollama. Playwright starts the API and Vite if needed and stops the temporary services afterward. Set TEST_COMPOSE=1 for an already running Compose stack. For bundled Chromium instead, run `npx playwright install chromium` in frontend and unset CHROME_CHANNEL. Screenshots of fictional examples go in tmp. Raw OpenAPI schema is available at http://127.0.0.1:8000/openapi.json. There is no remote Swagger script.
 
-## Compose alternative
+## Docker Desktop with local Ollama
 
-After producing the native models and metrics, stop the native frontend to release 5173. With Docker running, use `docker compose config -q`, `docker compose up --build -d`, then `docker compose exec ollama ollama pull qwen2.5:latest` once. Open the same loopback URL. This uses its own Ollama volume. Weights and metrics are read-only mounts. Only the web service publishes a port. Use `docker compose down` to stop. The Compose configuration was checked, but the Docker daemon was unavailable for a container run.
+Use this verified option with Ollama running on the host. Release models and metrics are read-only mounts. The API connects to the fixed Docker Desktop host address. Only the web service publishes a port, on 127.0.0.1:5173. Stop any native frontend first.
 
-## Submission
+```powershell
+docker compose -f compose.yaml -f compose.desktop.yaml up --build -d
+docker compose -f compose.yaml -f compose.desktop.yaml down
+```
 
-See [architecture and privacy](docs/architecture.md), [demo plan](docs/demo-script.md) and the report and slide sources in docs. The four-minute video still requires recording and playback verification by the team. Keep all examples fictional. Never include real user sessions in screenshots, archives or logs.
-
+Use the first command to start, open http://127.0.0.1:5173/scan and use the second command when finished. Docker Desktop routes host access through its default network. Keep Ollama cloud features disabled. For a fully containerized alternative the base compose.yaml defines a separate Ollama service and a private API network. Run docker compose up --build -d and docker compose exec ollama ollama pull qwen2.5:latest during setup. That variant was configuration-checked only because the image download ended early.
 
 ## Evidence and classroom files
 
-- [Technical report](docs/technical-report.pdf) and [editable source](docs/report.html). From frontend run node print-report.mjs with CHROME_CHANNEL set to chrome to reprint the current source.
-- [Nine-slide content with speaker notes](docs/presentation.md) and [recording plan](docs/demo-script.md).
-- [Detection results](artifacts/metrics/ner.json), [prompt cases](artifacts/metrics/prompts.json) and [scripted acceptance cases](artifacts/metrics/acceptance.json).
-- After running the full experiment, use python -m ml.verify to check local prediction arrays, splits, weights and metric summaries. The submission ZIP includes the saved checkpoints and excludes the source dataset, local split files, Python environment, node_modules and Ollama weights. Reconstruct data and predictions before running the verification script on a fresh extraction.
+- [Architecture](docs/architecture.md), [technical report](docs/technical-report.pdf) and [editable source](docs/report.html). From frontend run node print-report.mjs with CHROME_CHANNEL set to chrome to reprint it.
+- [Offline slides](docs/slides.html), [timed speaker notes](docs/presentation.md) and [four-minute recording plan](docs/demo-script.md). The team still needs to record and verify the video.
+- [Detection results](artifacts/release/metrics/ner.json), [prompt comparison](artifacts/release/metrics/prompts.json), [scripted export cases](artifacts/release/metrics/acceptance.json).
+- The submission archive contains both trained checkpoints. Both archives exclude source data, prediction arrays, environments, node_modules and Ollama weights.
