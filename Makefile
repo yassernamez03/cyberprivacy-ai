@@ -5,13 +5,16 @@ setup:
 data:
 	$(PYTHON) -m ml.download
 	$(PYTHON) -m ml.prepare_dataset
+	$(PYTHON) -m ml.release prepare
 train:
-	$(PYTHON) -m ml.train
+	$(PYTHON) -m ml.release train
 evaluate:
-	$(PYTHON) -m ml.evaluate
-	$(PYTHON) -m ml.acceptance
+	$(PYTHON) -m ml.release evaluate
+	$(PYTHON) -m ml.release acceptance
 prompts:
-	$(PYTHON) -m ml.evaluate_prompts
+	$(PYTHON) -m ml.release prompts
+verify:
+	$(PYTHON) -m ml.release verify
 test:
 	$(PYTHON) -m pytest backend
 	ruff check backend ml

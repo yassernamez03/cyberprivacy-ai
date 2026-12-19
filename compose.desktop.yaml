@@ -1,0 +1,8 @@
+# Docker Desktop only. Use the Ollama instance already on the local host.
+services:
+  api:
+    environment:
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    networks: [private, default]
+  ollama:
+    profiles: [container-ollama]

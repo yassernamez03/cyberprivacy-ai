@@ -9,8 +9,8 @@ services:
       ALLOWED_ORIGIN: http://127.0.0.1:5173
       HF_HUB_OFFLINE: "1"
     volumes:
-      - ./artifacts/models:/app/artifacts/models:ro
-      - ./artifacts/metrics:/app/artifacts/metrics:ro
+      - ./artifacts/release/models:/app/artifacts/release/models:ro
+      - ./artifacts/release/metrics:/app/artifacts/release/metrics:ro
     tmpfs:
       - /tmp
     networks: [private]
