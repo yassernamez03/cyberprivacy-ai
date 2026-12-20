@@ -24,6 +24,13 @@ Only completed runs are recorded below.
 | Visual and network checks | Inspected the scanner at widths 1440, 1100, 820 and 390. Inspected desktop review, chat and evaluation and mobile French review, chat and dark theme. The final browser scan with non-loopback requests blocked observed zero such requests. API model loading used HF_HUB_OFFLINE=1. This does not audit all host traffic or certify accessibility. |
 | Packaging | docker compose config -q passed. Docker Desktop engine was unavailable. The native servers and local model ran. The report was printed with Chrome and all nine rendered pages inspected. |
 
-## Boundaries
+## Release verification on 21 December 2026
 
-No independent human study, exhaustive privacy proof, full encoder fine-tuning, recording, OCR, batch handling or sanitized PDF export. Presentation content and a timed script are provided as editable text. The report PDF is a technical document. The sanitized document export is UTF-8 TXT. Private documents never enter the training scripts. Setup downloads are separate from live processing.
+- The initial CUDA retry completed with a verified PyTorch wheel. Full tuning on the original split yielded 94.50% F1. This exploratory run reused the old test set.
+- Running ml.release prepare excluded all 5,000 prior examples and created a new 12,000 / 1,500 / 1,500 split with equal language counts. A separate ID check found 20,000 distinct IDs across both studies.
+- ml.release train ran both models for three epochs with PyTorch 2.9.1+cu128. Validation F2 selected epoch 3 for both. ml.release evaluate yielded exact F1 of 20.92% for rules, 60.14% for A, 97.04% for B and 94.24% for the hybrid. The hybrid left 41 incomplete spans in 40 documents. Its residual pass touched 17 missed spans and covered seven fully.
+- ml.release acceptance checked ten real detector scans and scripted exports. ml.release prompts completed 60 local calls to Qwen2.5. Prompt B won on validation and passed 15 of 20 final cases. ml.release verify and the original ml.verify passed.
+- Ruff passed. The backend suite passed 27 tests, including overlap handling, PDF pagination, batch isolation, rejection after revocation and repeated-value detection. Starlette issued one warning about the httpx test client.
+- ESLint, TypeScript, Vite and the Vitest component test passed. Four Chrome journeys passed on Windows and on Docker Desktop with host Ollama. The last Compose run also checked displayed scores against disk. The batch test blocked non-loopback requests and recorded none. Two live questions were sent per successful browser run. Temporary services were stopped.
+- Docker built the web and API images. The separate Ollama image download ended early. Only the host Ollama override was verified end to end.
+- Review evidence and the rendered PDF were inspected. OCR, human accuracy measurement, legal certification and the team recording are outside this implementation. No privacy guarantee is implied.
