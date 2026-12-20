@@ -51,9 +51,9 @@ A user imports text or a PDF into the local application. The server extracts pla
 
 | AI4Privacy split | English | French |
 |---|---:|---:|
-| Training | 2,000 | 2,000 |
-| Validation | 250 | 250 |
-| Test | 250 | 250 |
+| Training | 6,000 | 6,000 |
+| Validation | 750 | 750 |
+| Test | 750 | 750 |
 
 We label names, email addresses, phone numbers, postal addresses and identifiers.
 
@@ -63,34 +63,34 @@ We verified the labeled character positions and removed repeated templates and c
 
 *Evidence from manifest.json and the AI4Privacy dataset card.*
 
-## 5. Adapting one encoder block improved detection
+## 5. Full fine-tuning improved detection
 *1:35–2:05*
 
 **On screen**
 
 | Detector | Exact-span F1 |
 |---|---:|
-| Rules | 21.15% |
-| A, frozen encoder | 53.93% |
-| B, final encoder block and head | 73.82% |
-| B with rules | 61.97% |
+| Rules | 20.92% |
+| A, frozen encoder | 60.14% |
+| B, full encoder and head | 97.04% |
+| B with rules | 94.24% |
 
-500 test documents with 707 labeled spans
+1,500 test documents with 2,194 labeled spans
 
 **Speaker notes**
 
-Both runs started with multilingual DistilBERT. A learned a classification head. B also adjusted the final transformer block. We selected the checkpoint on validation data with a metric that favors recall. B had the best exact score. Adding rules introduced errors, particularly when a long identifier looked like a telephone number.
+Both runs started with multilingual DistilBERT. A learned a classification head. B adapted all six transformer blocks and the embeddings. We used a fresh sample that excludes the previous study. We selected the checkpoint on validation data with a metric that favors recall. B had the best exact score. Adding rules introduced errors, particularly when a long identifier looked like a telephone number.
 
 *Evidence from selection.json and ner.csv.*
 
-## 6. Rules covered more characters but confused numeric labels
+## 6. Rules increased the review workload
 *2:05–2:34*
 
 **On screen**
 
-B left part of 123 spans visible. The hybrid left part of 95 visible.
+B left part of 42 spans visible. The hybrid left part of 41 visible.
 
-The hybrid labeled 102 identifiers as phone numbers at matching boundaries.
+The hybrid produced 193 false positives, including 121 phone alerts.
 
 **Speaker notes**
 
@@ -98,18 +98,18 @@ We tested whether a mask covered every character in the annotated span. A phone 
 
 *Evidence from the hybrid matrix and leakage counts in ner.json.*
 
-## 7. The second scan missed 67 affected documents
+## 7. The second scan missed 23 affected documents
 *2:34–3:02*
 
 **On screen**
 
-The hybrid left incomplete masks in 93 documents. The second scan flagged 26 of them.
+The hybrid left incomplete masks in 40 documents. The second scan flagged 17 of them.
 
-The French notice needs a manual correction at positions 11 to 22.
+Only 7 of 41 incomplete spans were fully flagged.
 
 **Speaker notes**
 
-Even a lower detection threshold cannot catch every omission. On the French PDF the detector highlighted the mailbox and reference code, yet missed Léa Mirabel. We can select that name manually and check the rebuilt preview. The application requires explicit approval because an empty warning list can give false reassurance.
+Even a lower detection threshold cannot catch every omission. In the English résumé the model merged a surname into an email address. A reviewer can edit the name and email boundaries before saving. The application requires explicit approval because an empty warning list can give false reassurance.
 
 *Evidence from acceptance.json and ner.json. The ending position is exclusive.*
 
@@ -120,13 +120,13 @@ Even a lower detection threshold cannot catch every omission. On the French PDF 
 
 | Qwen2.5 on 20 final cases | Concise prompt | Structured prompt |
 |---|---:|---:|
-| Expected answer or refusal | 13 | 13 |
-| Correct and grounded | 4 | 13 |
+| Expected answer or refusal | 13 | 15 |
+| Correct and grounded | 4 | 15 |
 | Correct refusals out of 8 | 4 | 8 |
 
 **Speaker notes**
 
-We compared two prompts with the same fictional questions and generation settings. The second prompt asks for paragraph references and explains when to abstain. Both passed thirteen cases. For grounding, a factual answer also needed the expected source. The structured prompt improved that score, although it sometimes refused questions that the text actually answered. Simple phrase checks can miss other errors.
+We compared two prompts with the same fictional questions and generation settings. The second prompt asks for paragraph references and explains when to abstain. The concise prompt passed thirteen cases and the structured prompt passed fifteen. For grounding, a factual answer also needed the expected source. The structured prompt improved that score, although it sometimes refused questions that the text actually answered. Simple phrase checks can miss other errors.
 
 *Evidence from prompts.json. The validation set of ten pairs determined the prompt choice.*
 
