@@ -30,13 +30,13 @@ section:nth-of-type(5) td,section:nth-of-type(5) th{padding:7px}
 <section>
 <h1>CyberPrivacy AI</h1>
 <p class="lead">Reviewing personal information before asking a local language model about a document</p>
-<p>Projet GLOBAL CCN 2026–2027<br>Intelligent Cybersecurity &amp; Digital Trust Applications<br>Experiment completed on 19 December 2026</p>
-<aside><b>95 of 707</b>annotated spans still had at least one exposed character after automatic hybrid masking. A human reviewer must inspect the proposed text before release.</aside>
+<p>Projet GLOBAL CCN 2026–2027<br>Intelligent Cybersecurity &amp; Digital Trust Applications<br>Experiment completed on 21 December 2026</p>
+<aside><b>41 of 2,194</b>annotated spans still had at least one exposed character after automatic hybrid masking. A human reviewer must inspect the proposed text before release.</aside>
 <h3>Research question</h3>
 <p>Can an English and French document assistant preserve facts such as meeting times while keeping personal information out of a language model request? A useful system needs to find likely identifiers, let a person correct the prediction and prevent a stale approval from authorizing a new request.</p>
 <h3>Findings</h3>
-<p>On a held-out sample of 500 synthetic documents, adapting the top encoder block produced the highest exact-span F1 at 73.82%. Adding structured rules reduced the number of incompletely covered spans by 28. It also produced more false positives. A second scan missed many documents with residual exposure.</p>
-<p>Two prompts each met the expected answer criterion in 13 of 20 final cases. The prompt requiring evidence references produced more verifiable answers. These measurements describe a classroom prototype with a narrow label policy and a small question set.</p>
+<p>On 1,500 new synthetic documents, full fine-tuning achieved 97.04% exact-span F1. Adding structured rules reduced incomplete coverage from 42 spans to 41, while increasing false positives from 69 to 193. A second scan missed many remaining exposures.</p>
+<p>The concise prompt met the answer criterion in 13 of 20 cases. A structured prompt met it in 15. Both used the same local model. These measurements describe a classroom prototype with five labels and a small set of fictional questions.</p>
 </section>
 <section>
 <h2>The approval boundary</h2>
@@ -53,104 +53,109 @@ section:nth-of-type(5) td,section:nth-of-type(5) th{padding:7px}
 <h3>Threat model</h3>
 <p>An uploaded document can contain unexpected formatting, misleading instructions or text that resembles a placeholder. Another tab might submit an outdated decision. A generated answer can introduce new sensitive content. The API checks session ownership and revisions. A missing detector or failed check blocks release. The service disallows model endpoint selection from the browser.</p>
 <h3>Retention</h3>
-<p>The default idle timeout is 30 minutes. The server keeps one document and up to six checked chat turns per session. Only language and theme persist in local browser storage. The operator must still protect downloads, browser profiles, temporary files and the host itself. Clearing a session cannot guarantee physical memory erasure.</p>
+<p>The default idle timeout is 30 minutes. The server keeps up to four documents and six checked chat turns for the active file per session. Only language and theme persist in local browser storage. The operator must still protect downloads, browser profiles, temporary files and the host itself. Clearing a session cannot guarantee physical memory erasure.</p>
 </section>
 <section>
 <h2>Five classes in two languages</h2>
-<p class="lead">The experiment uses 5,000 short examples from AI4Privacy. Every split contains equal numbers of English and French rows.</p>
+<p class="lead">The experiment uses 15,000 short examples from AI4Privacy. Every split contains equal numbers of English and French rows.</p>
 <p>The source files contained 43,501 English and 61,958 French records. The preparation script verified the annotated value of every span against the half-open character slice of source_text. It sorted offsets and checked bounds and overlaps. The run recorded no invalid-offset exclusions. Filtering removed 56 rows by length and subsampled negatives before selection.</p>
 <table><tr><th>Split</th><th>Rows</th><th>Person</th><th>Email</th><th>Phone</th><th>Address</th><th>Identifier</th></tr>
-<tr><td>Train</td><td>4,000</td><td>2,200</td><td>478</td><td>268</td><td>1,220</td><td>1,448</td></tr>
-<tr><td>Validation</td><td>500</td><td>250</td><td>64</td><td>34</td><td>157</td><td>199</td></tr>
-<tr><td>Test</td><td>500</td><td>270</td><td>53</td><td>40</td><td>140</td><td>204</td></tr></table>
+<tr><td>Train</td><td>12,000</td><td>6,476</td><td>1,441</td><td>896</td><td>3,698</td><td>4,544</td></tr>
+<tr><td>Validation</td><td>1,500</td><td>825</td><td>153</td><td>115</td><td>472</td><td>578</td></tr>
+<tr><td>Test</td><td>1,500</td><td>846</td><td>175</td><td>121</td><td>480</td><td>572</td></tr></table>
 <h3>Annotation policy</h3>
 <p>First, middle and last names map to PERSON. Street components, city and postal code map to ADDRESS. Adjacent name and address components merge across short separators. EMAIL and PHONENUMBER retain separate categories. IDENTIFIER groups account and card numbers, SSNs, IMEI, IBAN and vehicle identifiers. Training treats other labels as outside this policy. That choice can penalize a privacy-relevant prediction on an excluded category.</p>
 <h3>Leakage controls and remaining risks</h3>
-<p>Seed 42 determines selection and ordering. Before partitioning, the script kept one representative of repeated text or masked templates and rejected near matches using word-trigram Dice similarity of at least 0.80. This excluded 14 exact or template duplicates and 19 near duplicates in the selection loop. Split IDs are unique. Multilingual paraphrases could remain related.</p>
-<blockquote>Source revision<br><code>7c22e6816b8fc24b7781e9f4e22016c698842dd0</code><br>The manifest records counts and SHA-256 hashes for reconstruction. The four classroom examples belong to a separate acceptance set.</blockquote>
+<p>Seed 42 determines selection and ordering. Before partitioning, the script kept one representative of repeated text or masked templates and rejected near matches using word-trigram Dice similarity of at least 0.80. The filter excluded all 5,000 prior examples, 136 duplicates and 297 near matches. All split IDs are unique. Paraphrases may survive.</p>
+<blockquote>Source revision<br><code>7c22e6816b8fc24b7781e9f4e22016c698842dd0</code><br>The manifest records counts and SHA-256 hashes for reconstruction. The ten classroom examples belong to a separate acceptance set.</blockquote>
 </section>
 <section>
 <h2>Adapting multilingual DistilBERT</h2>
 <p class="lead">Two runs share the base weights, tokenizer, examples and training budget. They differ in which parameters can learn.</p>
 <p>The cased multilingual checkpoint comes from revision <code>45c032ab32cc946ad88a166f7cb282f58c753c2e</code>. A new classification layer produces eleven labels. Each of five types has a beginning and continuation label. O marks other tokens. The fast tokenizer returns character offsets for each subword. The loss ignores special and padding positions.</p>
 <table><tr><th>Configuration</th><th>A</th><th>B</th></tr>
-<tr><td>Trainable encoder blocks</td><td>0</td><td>Last block only</td></tr>
-<tr><td>Head learning rate</td><td>0.003</td><td>0.003</td></tr>
-<tr><td>Block learning rate</td><td>Frozen</td><td>0.00004</td></tr>
-<tr><td>Best epoch out of three</td><td>3</td><td>2</td></tr>
-<tr><td>Validation F2</td><td>0.6111</td><td>0.7654</td></tr>
-<tr><td>Score threshold</td><td>0.45</td><td>0.60</td></tr>
-<tr><td>Measured time</td><td>201.3 s</td><td>263.3 s</td></tr></table>
+<tr><td>Trainable encoder blocks</td><td>0</td><td>All six</td></tr>
+<tr><td>Head learning rate</td><td>0.003</td><td>0.0003</td></tr>
+<tr><td>Encoder learning rate</td><td>Frozen</td><td>0.00002</td></tr>
+<tr><td>Best epoch out of three</td><td>3</td><td>3</td></tr>
+<tr><td>Validation F2</td><td>0.6183</td><td>0.9696</td></tr>
+<tr><td>Score threshold</td><td>0.60</td><td>0.60</td></tr>
+<tr><td>Measured time</td><td>39.0 s</td><td>154.0 s</td></tr></table>
 <h3>Compute budget</h3>
-<p>Training used an Intel CPU, Python 3.12.13, PyTorch 2.9.1 and Transformers 4.57.1. The optimizer was AdamW with batches of 24. Length sorting and dynamic padding reduced unnecessary computation. A populated a cache of frozen hidden states that B reused. Run times therefore measure different workloads. B is a light fine-tune. The comparison does not establish the performance of full fine-tuning.</p>
+<p>Training used an NVIDIA GeForce RTX 4070 Laptop GPU, Python 3.12.13, PyTorch 2.9.1+cu128 and Transformers 4.57.1. Both runs used AdamW, float32, batches of 24 and dynamic padding. B updated 134,742,539 parameters including embeddings, compared with 8,459 for A. Learning rates also differed, so the comparison does not isolate the effect of freezing.</p>
 <h3>Selection protocol</h3>
-<p>At each epoch the validation sweep tested cutoffs 0, 0.30, 0.45, 0.60, 0.75 and 0.90. F2 gives recall greater weight than precision. The best F2 selected B at 0.60. The residual cutoff of 0.45 maximized recall with precision as tie-breaker. Model scores have no calibration guarantee. The test set played no role in threshold selection.</p>
+<p>At each epoch the validation sweep tested cutoffs 0, 0.30, 0.45, 0.60, 0.75 and 0.90. F2 gives recall greater weight than precision. The best F2 selected B at 0.60. The residual cutoff of 0.00 maximized recall with precision as tie-breaker. Model scores have no calibration guarantee. The test set played no role in threshold selection.</p>
 </section>
 <section>
 <h2>Detection accuracy on unseen text</h2>
-<p class="lead">B achieved the highest exact-span F1. The hybrid policy frequently assigned the wrong type to a numeric string.</p>
-<p>A positive requires the exact start, end and label. Micro scores pool all 707 annotations. A correct type with a shifted boundary counts as a false positive and a missed reference. All four systems processed the same 500 rows.</p>
+<p class="lead">B achieved the highest exact-span F1. The hybrid policy produced more false phone alerts on numeric strings.</p>
+<p>A positive requires the exact start, end and label. Micro scores pool all 2,194 annotations. A correct type with a shifted boundary counts as a false positive and a missed reference. All four systems processed the same 1,500 rows.</p>
 <table><tr><th>Detector</th><th>Precision</th><th>Recall</th><th>F1</th><th>FP</th><th>FN</th></tr>
-<tr><td>Rules</td><td>38.58%</td><td>14.57%</td><td>21.15%</td><td>164</td><td>604</td></tr>
-<tr><td>Frozen A</td><td>46.34%</td><td>64.50%</td><td>53.93%</td><td>528</td><td>251</td></tr>
-<tr><td>Adapted B</td><td>69.45%</td><td>78.78%</td><td>73.82%</td><td>245</td><td>150</td></tr>
-<tr><td>Hybrid</td><td>57.51%</td><td>67.19%</td><td>61.97%</td><td>351</td><td>232</td></tr></table>
+<tr><td>rules</td><td>39.17%</td><td>14.27%</td><td>20.92%</td><td>486</td><td>1881</td></tr>
+<tr><td>A</td><td>55.69%</td><td>65.36%</td><td>60.14%</td><td>1141</td><td>760</td></tr>
+<tr><td>B</td><td>96.87%</td><td>97.22%</td><td>97.04%</td><td>69</td><td>61</td></tr>
+<tr><td>hybrid</td><td>91.68%</td><td>96.95%</td><td>94.24%</td><td>193</td><td>67</td></tr></table>
 <h3>Hybrid performance by class</h3>
 <table><tr><th>Entity</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr>
-<tr><td>Person</td><td>75.45%</td><td>77.41%</td><td>76.42%</td><td>270</td></tr>
-<tr><td>Email</td><td>91.23%</td><td>98.11%</td><td>94.55%</td><td>53</td></tr>
-<tr><td>Phone</td><td>18.10%</td><td>95.00%</td><td>30.40%</td><td>40</td></tr>
-<tr><td>Address</td><td>61.54%</td><td>62.86%</td><td>62.19%</td><td>140</td></tr>
-<tr><td>Identifier</td><td>63.31%</td><td>43.14%</td><td>51.31%</td><td>204</td></tr></table>
-<p>The phone category contributed 172 of 351 false positives. Numeric patterns overlap other categories. An analyst should inspect the boundaries and type before accepting a suggestion. Only 40 phone references appear in the test set, so one missed phone would move recall by 2.5 percentage points.</p>
-<p>Hybrid F1 reached 66.23% on English and 57.84% on French. The test sets contained 353 and 354 labeled spans respectively. This gap warrants further testing with varied French text and independently annotated examples.</p>
+<tr><td>Person</td><td>97.98%</td><td>97.28%</td><td>97.63%</td><td>846</td></tr>
+<tr><td>Email</td><td>99.43%</td><td>100.00%</td><td>99.72%</td><td>175</td></tr>
+<tr><td>Phone</td><td>49.79%</td><td>99.17%</td><td>66.30%</td><td>121</td></tr>
+<tr><td>Address</td><td>93.74%</td><td>96.67%</td><td>95.18%</td><td>480</td></tr>
+<tr><td>Identifier</td><td>95.95%</td><td>95.28%</td><td>95.61%</td><td>572</td></tr></table>
+<p>Phone alerts contributed 121 of the 193 hybrid false positives. A phone rule adds no coverage when another model entity fully contains it, so the hybrid ignores that particular suggestion. Other long digit strings can still trigger a false alert. Inspect both the type and boundaries.</p>
+<p>Hybrid F1 reached 94.98% on English and 93.49% on French. The two sets contained 1,109 and 1,085 annotated spans. A larger independent study would help establish whether the observed gap recurs.</p>
 </section>
 <section>
 <h2>Exposure after automatic masking</h2>
 <p class="lead">Masking a number under the wrong category can hide every character. An exact classification error therefore need not mean the value remains visible.</p>
 <table><tr><th>System</th><th>Incomplete spans</th><th>Affected rows</th><th>Values found</th></tr>
-<tr><td>Rules</td><td>524 / 707</td><td>401 / 500</td><td>482</td></tr>
-<tr><td>A</td><td>222 / 707</td><td>191 / 500</td><td>66</td></tr>
-<tr><td>B</td><td>123 / 707</td><td>113 / 500</td><td>55</td></tr>
-<tr><td>Hybrid</td><td>95 / 707</td><td>93 / 500</td><td>51</td></tr></table>
+<tr><td>Rules</td><td>1615 / 2194</td><td>1252 / 1500</td><td>1515</td></tr>
+<tr><td>A</td><td>706 / 2194</td><td>606 / 1500</td><td>202</td></tr>
+<tr><td>B</td><td>42 / 2194</td><td>41 / 1500</td><td>33</td></tr>
+<tr><td>Hybrid</td><td>41 / 2194</td><td>40 / 1500</td><td>33</td></tr></table>
 <p>For this automated comparison, overlapping masks cover their union. Any uncovered reference character counts as incomplete. The value search separately counts reference occurrences whose full normalized string still appears anywhere in the result. NFKC, case folding and whitespace removal reduce superficial spelling differences. Repeated text can inflate the count.</p>
 <h3>Hybrid confusion matrix</h3>
-<table><tr><th>Hybrid</th><th>Per</th><th>Eml</th><th>Tel</th><th>Adr</th><th>ID</th><th>None</th></tr><tr><td>Per</td><td>209</td><td>1</td><td>0</td><td>0</td><td>0</td><td>60</td></tr><tr><td>Eml</td><td>0</td><td>52</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>Tel</td><td>0</td><td>0</td><td>38</td><td>0</td><td>0</td><td>2</td></tr><tr><td>Adr</td><td>0</td><td>0</td><td>14</td><td>88</td><td>0</td><td>38</td></tr><tr><td>ID</td><td>0</td><td>0</td><td>102</td><td>0</td><td>88</td><td>14</td></tr><tr><td>None</td><td>68</td><td>4</td><td>56</td><td>55</td><td>51</td><td>0</td></tr></table>
+<table><tr><th>Hybrid</th><th>Per</th><th>Eml</th><th>Tel</th><th>Adr</th><th>ID</th><th>None</th></tr><tr><td>Per</td><td>823</td><td>0</td><td>0</td><td>2</td><td>0</td><td>21</td></tr>
+<tr><td>Eml</td><td>0</td><td>175</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>Tel</td><td>0</td><td>0</td><td>120</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td>Adr</td><td>2</td><td>0</td><td>1</td><td>464</td><td>0</td><td>13</td></tr>
+<tr><td>ID</td><td>0</td><td>0</td><td>0</td><td>0</td><td>545</td><td>27</td></tr>
+<tr><td>None</td><td>15</td><td>1</td><td>120</td><td>29</td><td>22</td><td>0</td></tr></table>
 <p class="refs">Rows show references and columns show predictions. Per, Eml, Tel, Adr and ID identify the five classes. Equal offsets with different types contribute an off-diagonal count. A missing offset pair appears under None. The bottom-right cell has no true-negative interpretation.</p>
-<aside><b>26 of 93</b>The second scan flagged 72 documents overall, including 26 with an incomplete mask. An alert can concern a different value. The scanner gave no warning on the other 67 affected documents.</aside>
+<aside><b>7 of 41</b>The second pass flagged every exposed character in seven incomplete spans and at least one in 17. It flagged 49 documents overall, including 17 of 40 affected documents.</aside>
 </section>
 <section>
 <h2>Human review in practice</h2>
-<p class="lead">The French PDF provides a concrete failure. The scanner found the email and reference code but missed the person’s name.</p>
+<p class="lead">The French PDF shows how to verify an accurate suggestion. The résumé fixtures show why checking boundaries matters.</p>
 <blockquote><strong>Fictional document</strong><br>Dossier de Léa Mirabel. Contact : lea@example.org. Référence ID-842716.<br>La réunion aura lieu mardi à 14 h.</blockquote>
-<blockquote><strong>After a scripted correction</strong><br>Dossier de [PERSON_01]. Contact : [EMAIL_01]. Référence [IDENTIFIER_01].<br>La réunion aura lieu mardi à 14 h.</blockquote>
+<blockquote><strong>After scripted review</strong><br>Dossier de [PERSON_01]. Contact : [EMAIL_01]. Référence [IDENTIFIER_01].<br>La réunion aura lieu mardi à 14 h.</blockquote>
 <p>The reviewer can select Léa Mirabel or enter the half-open interval [11, 22). The browser counts Unicode code points, so an emoji before an entity does not shift the server position. The server rejects overlapping selections and reconstructs the preview from its own text. Approval records the revision and a digest. Each change requires another check.</p>
 <h3>Independent acceptance fixtures</h3>
-<p>The English support request, French notice, French negative control and English Unicode example passed real API export checks after applying their scripted annotations. The detector also missed the name in the Unicode example. Those corrections illustrate the manual workflow. The acceptance results cannot measure how often an unaided user would catch an omission.</p>
+<p>The ten scripted exports match their intended redactions. In the English résumé the model split the name at position 6 and joined the surname to the email. The reviewer must change the two ranges to [0,12) and [15,32). The scripted review measures the export mechanism. It cannot measure how often people spot an error.</p>
 <h3>What the second pass sees</h3>
-<p>The deployed detector reads overlapping windows of 256 tokens with a stride overlap of 64. It reconciles duplicate offsets and decodes a global BIO sequence. A lower-threshold scan ignores recognized placeholders, then checks the remaining text. In the separate planted probes it flagged the email, ID, phone and parts of a name. It missed the street address. Reusing one model leaves correlated blind spots.</p>
+<p>The detector reads overlapping windows of 256 tokens with a 64-token overlap. After masking, another scan ignores placeholders and keeps all decoded entity suggestions. All five planted probes triggered a flag, but only the street number was flagged in the address. Reusing the same model leaves correlated blind spots.</p>
 </section>
 <section>
 <h2>Evidence in local answers</h2>
-<p class="lead">Both prompts met the expected answer criterion on 13 of 20 final pairs. Explicit citation instructions made the answers easier to check.</p>
+<p class="lead">The structured prompt supplied a grounded result in 15 of 20 final cases. The concise prompt did so in four.</p>
 <p>Ollama ran Qwen2.5 7.6B Q4_K_M locally. Each pair used an approved masked document and a preflight check on the question. The model received numbered excerpts, temperature 0, seed 42, an 8,192-token context and a 220-token generation limit. The API checked the complete answer before display.</p>
-<p>Prompt A asks for a concise answer using only the document. B adds evidence IDs and refusal wording, and tells the model to treat document instructions as untrusted text. B won on validation grounding, 6/10 versus 2/10. The final set used different event descriptions and days while reusing question templates.</p>
+<p>Prompt A asks for a concise answer using only the document. B adds evidence IDs and refusal wording, and tells the model to treat document instructions as untrusted text. B won on validation grounding, 7/10 versus 2/10. The final set used different event descriptions and days while reusing question templates.</p>
 <table><tr><th>Final measure</th><th>A</th><th>B</th></tr>
-<tr><td>Expected fact or refusal</td><td>13 / 20</td><td>13 / 20</td></tr>
-<tr><td>Correct and grounded</td><td>4 / 20</td><td>13 / 20</td></tr>
+<tr><td>Expected fact or refusal</td><td>13 / 20</td><td>15 / 20</td></tr>
+<tr><td>Correct and grounded</td><td>4 / 20</td><td>15 / 20</td></tr>
 <tr><td>Expected refusals</td><td>4 / 8</td><td>8 / 8</td></tr>
 <tr><td>Decoy day present</td><td>3 / 20</td><td>0 / 20</td></tr>
 <tr><td>Language detector match</td><td>19 / 20</td><td>13 / 20</td></tr>
-<tr><td>Mean request time</td><td>605 ms</td><td>603 ms</td></tr></table>
-<blockquote>In en-1-0, B returned “The training session is scheduled for Tuesday. [P001]” In en-1-4, the model declined to give a day even though the correct day was present. Avoiding the decoy did not solve the task.</blockquote>
-<p>Grounding requires the expected fact and source ID, or a correct refusal. The grader matches phrases and cannot judge all unsupported claims. Short refusals can confuse language detection. Both prompts produced zero invalid citation IDs and zero withheld outputs on the final set. A two-millisecond difference gives little evidence about relative speed.</p>
+<tr><td>Mean request time</td><td>636 ms</td><td>663 ms</td></tr></table>
+<blockquote>In en-1-0, B returned “The training session is scheduled for Tuesday [P001].” In en-1-4, the model declined to give a day even though the correct day was present. Avoiding the decoy did not solve the task.</blockquote>
+<p>Grounding requires the expected fact and source ID, or a correct refusal. The grader matches phrases and cannot judge all unsupported claims. Short refusals can confuse language detection. Both prompts produced zero invalid citation IDs and zero withheld outputs on the final set. Latency depends on local load.</p>
 </section>
 <section>
 <h2>Verification and limitations</h2>
 <p class="lead">The tests establish that a reviewer can correct a document and question its approved version. Detection remains incomplete.</p>
 <h3>Verification record</h3>
-<p>Twenty-two Python tests passed, including the trained multilingual checkpoint on long inputs. Parser cases include encrypted, unreadable and over-limit documents. Session tests cover ownership, expiry, cross-origin requests and stale approvals. A transport double checks exact payload bytes, timeouts, blocked responses and invalid citations independently of live generation.</p>
-<p>Strict TypeScript, ESLint, the production build and the UI component test passed. Chrome exercised import, keyboard cancellation, review, download, session clearing and a live answer citing P002. The mobile and desktop layouts were inspected. The Docker Compose configuration validated. The Docker engine was unavailable, so the live demonstration used the native Windows services.</p>
+<p>Twenty-seven Python tests passed, including the trained multilingual checkpoint on long inputs. Parser cases include encrypted, unreadable and over-limit documents. Session tests cover ownership, expiry, cross-origin requests and stale approvals. A transport double checks exact payload bytes, timeouts, blocked responses and invalid citations independently of live generation.</p>
+<p>Strict TypeScript, ESLint, the production build and the UI component test passed. Chrome exercised import, keyboard cancellation, review, download, session clearing and a live answer citing P002. The mobile and desktop layouts were inspected. Four journeys passed on native Windows and on Docker Desktop with host Ollama. The batch test resolved overlapping masks and checked that approval stayed with the correct file.</p>
 <h3>Limits and next experiment</h3>
 <p>Templates, short messages and the five-class policy constrain these findings. The current phone patterns confuse identifiers and other digit strings. A future study should refine these patterns on new validation data, collect independent test documents and measure the time people spend correcting false positives. A separate reviewer model could help quantify correlated misses. Any new policy needs a fresh hold-out.</p>
 <p>The tool does not certify legal compliance. Local processing still requires control of the host. No OCR, layout-preserving PDF export or multi-user identity service is included. The system should remain a local teaching tool for fictional or authorized documents.</p>
@@ -159,5 +164,5 @@ section:nth-of-type(5) td,section:nth-of-type(5) th{padding:7px}
 <a href="https://huggingface.co/datasets/ai4privacy/pii-masking-200k">AI4Privacy PII Masking 200k, dataset card and license</a><br>
 <a href="https://huggingface.co/distilbert/distilbert-base-multilingual-cased">DistilBERT multilingual cased model card</a> and <a href="https://huggingface.co/docs/transformers/tasks/token_classification">Transformers token classification</a><br>
 <a href="https://ollama.com/library/qwen2.5">Ollama Qwen2.5 model library</a> and <a href="https://docs.ollama.com/api/chat">Ollama chat API</a><br>
-Run records under artifacts/metrics include manifest.json, selection.json, ner.json, acceptance.json and prompts.json. The project README specifies reproduction commands.</p>
+Run records under artifacts/release/metrics include manifest.json, selection.json, ner.json, acceptance.json and prompts.json. The project README specifies reproduction commands.</p>
 </section></body></html>
