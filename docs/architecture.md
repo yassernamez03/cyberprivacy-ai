@@ -1,6 +1,6 @@
 # Trust boundary and operating limits
 
-The browser talks to a same-origin Vite or nginx proxy. FastAPI owns the canonical text, candidates, snapshot, planned prompt and up to six checked turns. Only a single process is supported. The browser stores language and theme locally. The API returns no-store, uses a random HttpOnly SameSite Strict cookie, checks Host and Origin and requires a custom header on mutations. There is no cross-origin allowlist beyond the configured proxy origin. No external resource is fetched from a PDF. Production proxy CSP limits connections and scripts to self.
+The browser talks to a same-origin Vite or nginx proxy. FastAPI owns the canonical text, candidates, snapshot, planned prompt and up to six checked turns. Only a single process is supported. The browser stores the language preference locally. The API returns no-store, uses a random HttpOnly SameSite Strict cookie, checks Host and Origin and requires a custom header on mutations. There is no cross-origin allowlist beyond the configured proxy origin. No external resource is fetched from a PDF. Production proxy CSP limits connections and scripts to self.
 
 ## State transitions
 
