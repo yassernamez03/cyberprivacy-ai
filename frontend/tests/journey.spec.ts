@@ -95,13 +95,12 @@ test("real review, correction, approval, export and chat", async ({ page }) => {
   await page
     .getByRole("textbox", { name: "Question" })
     .fill("Which day is the workshop?");
-  await page.getByText("Check question").click();
-  await page.getByText("Inspect before sending", { exact: false }).click();
-  await expect(page.locator(".code")).not.toContainText("Nora");
   await page.getByText("Send locally").click();
   await expect(page.locator("article pre").first()).toBeVisible({
     timeout: 90000,
   });
+  await page.getByText(/Sent payload/).click();
+  await expect(page.locator(".code")).not.toContainText("Nora");
   await page.screenshot({ path: "../tmp/chat.png", fullPage: true });
   await page.getByText("Reports", { exact: true }).click();
   await expect(page.getByText("Session report")).toBeVisible();
@@ -164,7 +163,6 @@ test("French PDF on mobile, manual name, checked local question", async ({
   await page
     .getByRole("textbox", { name: "Question" })
     .fill("Quel jour aura lieu la réunion ?");
-  await page.getByText("Vérifier la question").click();
   await page.getByText("Envoyer en local").click();
   await expect(page.locator("article pre").first()).toBeVisible({
     timeout: 60000,
@@ -277,4 +275,50 @@ test("review confirmations preserve edits on cancel and reset on rescan", async 
   await rescanDialog.getByRole("button", { name: "Start rescan" }).click();
   await expect(page.getByText(/Active preset · High recall/)).toBeVisible();
   await expect(decision).toHaveValue("pending");
+});
+
+test("chat previews on demand and requires consent to send a masked question", async ({
+  page,
+}) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Support request/ }).click();
+  await page
+    .getByRole("button", { name: "Scan document", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Accept pending" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Mark for redaction" })
+    .click();
+  await page.getByRole("button", { name: "Check redactions" }).click();
+  await page.getByText("Approve reviewed text").click();
+  await page.getByText("Open chat").click();
+
+  let sends = 0;
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/v1/chat/messages") sends++;
+  });
+  const question = page.getByRole("textbox", { name: "Question" });
+  await question.fill("Which day is the workshop?");
+  await page.getByRole("button", { name: "Preview request" }).click();
+  await expect(page.locator(".code")).toBeVisible();
+  await expect(page.locator(".code")).not.toContainText("Nora Bellwood");
+  expect(sends).toBe(0);
+
+  await question.fill(
+    "Which day is the workshop? Contact me at test@example.org.",
+  );
+  await expect(page.locator(".code")).toHaveCount(0);
+  await page.getByRole("button", { name: "Send locally" }).click();
+  await expect(page.getByText("Confirm masked wording")).toBeVisible();
+  await expect(
+    page.getByText("Which day is the workshop? Contact me at [EMAIL_01].", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  expect(sends).toBe(0);
+  await page.getByRole("button", { name: "Send masked question" }).click();
+  await expect.poll(() => sends).toBe(1);
+  await expect(page.locator("article pre").first()).toBeVisible();
+  await expect(page.locator("article")).not.toContainText("test@example.org");
 });

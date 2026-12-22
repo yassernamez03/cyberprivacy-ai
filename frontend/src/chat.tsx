@@ -18,9 +18,19 @@ type Plan = {
 };
 type Message = { plan: Plan; answer: string; citations: string[]; ms: number };
 type Context = { revision: string; masked: string; history: Message[] };
-function Inspector({ p, t, sent }: { p: Plan; t: Translator; sent?: boolean }) {
+function Inspector({
+  p,
+  t,
+  sent,
+  expanded,
+}: {
+  p: Plan;
+  t: Translator;
+  sent?: boolean;
+  expanded?: boolean;
+}) {
   return (
-    <details>
+    <details open={expanded}>
       <summary>
         {sent
           ? t("Sent payload", "Requête envoyée")
@@ -48,7 +58,11 @@ export function Chat({
     gcTime: 0,
   });
   const [value, set] = useState(""),
-    [plan, preview] = useState<Plan>();
+    [draft, preview] = useState<{
+      plan: Plan;
+      lang: string;
+      inspected: boolean;
+    }>();
   if (isPending) return <p>{t("Loading…", "Chargement…")}</p>;
   if (error)
     return (
@@ -73,7 +87,11 @@ export function Chat({
         </Button>
       </section>
     );
-  const valid = plan && plan.revision === c.revision;
+  const revision = c.revision;
+  const plan =
+    draft?.plan.revision === revision && draft.lang === lang
+      ? draft.plan
+      : undefined;
   const change = (q: string) => {
     set(q);
     preview(undefined);
@@ -81,6 +99,25 @@ export function Chat({
   const clear = () =>
     run(async () => {
       await api("chat", undefined, "DELETE");
+      change("");
+      await refetch();
+    });
+  const sendLocally = (inspectOnly: boolean) =>
+    run(async () => {
+      const checked =
+        plan ??
+        (await api<Plan>("chat/preflight", {
+          question: value,
+          revision,
+          lang,
+        }));
+      if (inspectOnly || (!plan && checked.changed)) {
+        preview({ plan: checked, lang, inspected: inspectOnly });
+        return;
+      }
+      // Preflight tokens are single use. Retry by checking the question again.
+      preview(undefined);
+      await api("chat/messages", { revision, id: checked.id });
       change("");
       await refetch();
     });
@@ -147,54 +184,46 @@ export function Chat({
           aria-label="Question"
           placeholder={t("Ask about the document…", "Posez une question…")}
         />
-        {valid ? (
+        {plan && (
           <>
-            <strong>
-              {plan.changed
-                ? t("Confirm masked wording", "Confirmez le texte masqué")
-                : t("Confirm question", "Confirmez la question")}
-            </strong>
+            {plan.changed && (
+              <strong role="status">
+                {t("Confirm masked wording", "Confirmez le texte masqué")}
+              </strong>
+            )}
             <pre>{plan.question}</pre>
             <small>
               {Object.keys(plan.context).length} / {plan.total}{" "}
               {t("excerpts included", "extraits inclus")}
             </small>
-            <Inspector t={t} p={plan} />
-            <Button
-              onClick={() =>
-                run(async () => {
-                  preview(undefined);
-                  await api("chat/messages", {
-                    revision: c.revision,
-                    id: plan.id,
-                  });
-                  change("");
-                  await refetch();
-                })
-              }
-            >
-              <Send />
-              {t("Send locally", "Envoyer en local")}
-            </Button>
+            <Inspector
+              key={plan.id}
+              t={t}
+              p={plan}
+              expanded={draft?.inspected}
+            />
           </>
-        ) : (
+        )}
+        <div className="row">
           <Button
             disabled={!value.trim() || !h?.installed}
-            onClick={() =>
-              run(async () =>
-                preview(
-                  await api<Plan>("chat/preflight", {
-                    question: value,
-                    revision: c.revision,
-                    lang,
-                  }),
-                ),
-              )
-            }
+            onClick={() => sendLocally(false)}
           >
-            {t("Check question", "Vérifier la question")}
+            <Send />
+            {plan?.changed
+              ? t("Send masked question", "Envoyer la question masquée")
+              : t("Send locally", "Envoyer en local")}
           </Button>
-        )}
+          {!plan && (
+            <Button
+              variant="outline"
+              disabled={!value.trim() || !h?.installed}
+              onClick={() => sendLocally(true)}
+            >
+              {t("Preview request", "Aperçu de la requête")}
+            </Button>
+          )}
+        </div>
       </section>
     </div>
   );
