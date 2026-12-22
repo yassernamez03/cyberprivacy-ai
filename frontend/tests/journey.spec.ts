@@ -2,8 +2,18 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
 test("localized shell, paste, reload, session cleanup", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
   await page.goto("/scan");
   await expect(page.getByText("Drop a file here")).toBeVisible();
+  const root = page.locator("html");
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await expect(root).toHaveCSS("background-color", "rgb(248, 234, 220)");
+  await expect(page.locator("aside")).toHaveCSS(
+    "background-color",
+    "rgb(9, 37, 28)",
+  );
+  await expect(page.getByRole("button", { name: "Theme" })).toHaveCount(0);
   for (const [width, height] of [
     [1440, 900],
     [1100, 770],
@@ -20,9 +30,12 @@ test("localized shell, paste, reload, session cleanup", async ({ page }) => {
     });
   }
   await page.getByText("FR", { exact: true }).click();
-  await page.getByLabel("Thème").click();
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: "../tmp/fr-dark.png", fullPage: true });
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Langue" })).toBeVisible();
+  await expect(page.getByLabel("Apparence")).toHaveCount(0);
+  await page.goto("/scan");
+  await expect(page.getByText("Déposez un fichier ici")).toBeVisible();
+  await page.screenshot({ path: "../tmp/fr-mobile.png", fullPage: true });
   await page.getByText("Coller du texte").click();
   await page.getByRole("textbox").fill("Été 😀 — dossier fictif");
   await page.getByText("Importer le texte").click();
@@ -36,7 +49,6 @@ test("localized shell, paste, reload, session cleanup", async ({ page }) => {
   await expect(page.getByText("Déposez un fichier ici")).toBeVisible();
   expect(await page.evaluate(() => Object.keys(localStorage).sort())).toEqual([
     "lang",
-    "theme",
   ]);
 });
 test("real review, correction, approval, export and chat", async ({ page }) => {

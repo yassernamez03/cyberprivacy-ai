@@ -8,7 +8,7 @@ const variants = cva(
     variants: {
       variant: {
         default: "primary",
-        secondary: "rose",
+        secondary: "secondary",
         outline: "outlineBtn",
         ghost: "ghost",
       },

@@ -29,8 +29,6 @@ import {
   Settings,
   Menu,
   Trash2,
-  Moon,
-  Sun,
   Server,
 } from "lucide-react";
 import { api, type Doc, type Health } from "./api";
@@ -42,13 +40,13 @@ import "./style.css";
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
+localStorage.removeItem("theme");
 void i18n.init({
   lng: localStorage.lang || "en",
   resources: { en: {}, fr: {} },
 });
 function App() {
-  const [lang, language] = useState(i18n.language),
-    [theme, mode] = useState(localStorage.theme || "light");
+  const [lang, language] = useState(i18n.language);
   const [open, drawer] = useState(false),
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
@@ -85,10 +83,6 @@ function App() {
     localStorage.lang = lang;
     void i18n.changeLanguage(lang);
   }, [lang]);
-  useEffect(() => {
-    localStorage.theme = theme;
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
   function flush() {
     client.clear();
     reset((n) => n + 1);
@@ -243,19 +237,14 @@ function App() {
       </div>
     </>
   );
-  const switching = (
-    <>
-      <Button variant="ghost" onClick={() => language(t("fr", "en"))}>
-        {t("FR", "EN")}
-      </Button>
-      <Button
-        aria-label={t("Theme", "Thème")}
-        variant="ghost"
-        onClick={() => mode(theme === "dark" ? "light" : "dark")}
-      >
-        {theme === "dark" ? <Sun /> : <Moon />}
-      </Button>
-    </>
+  const languageSwitch = (
+    <Button
+      aria-label={t("Switch to French", "Passer en anglais")}
+      variant="ghost"
+      onClick={() => language(t("fr", "en"))}
+    >
+      {t("FR", "EN")}
+    </Button>
   );
   return (
     <>
@@ -280,7 +269,7 @@ function App() {
             <h1>{pages.find(([url]) => path === "/" + url)?.[1]}</h1>
           </div>
           <div className="row tools">
-            {switching}
+            {languageSwitch}
             <Button
               variant="outline"
               disabled={busy}
@@ -376,21 +365,8 @@ function App() {
                 path="/settings"
                 element={
                   <section className="card stack">
-                    <h3>
-                      {t("Language and appearance", "Langue et apparence")}
-                    </h3>
-                    <div className="row">
-                      {switching}
-                      <select
-                        aria-label={t("Appearance", "Apparence")}
-                        value={theme}
-                        onChange={(e) => mode(e.target.value)}
-                      >
-                        <option value="system">{t("System", "Système")}</option>
-                        <option value="light">{t("Light", "Clair")}</option>
-                        <option value="dark">{t("Dark", "Sombre")}</option>
-                      </select>
-                    </div>
+                    <h3>{t("Language", "Langue")}</h3>
+                    <div className="row">{languageSwitch}</div>
                     <p>
                       NER · {h?.ner} · {h?.checkpoint?.slice(0, 12)} <br />
                       {t("Standard threshold", "Seuil standard")} ·{" "}

@@ -1,35 +1,22 @@
 @import "tailwindcss";
 :root {
-  --navy: #1a1d46;
-  --rose: #d5b0b0;
-  --indigo: #3b3b5e;
-  --cream: #f4f0eb;
-  --ink: var(--navy);
-  --muted: var(--indigo);
+  --forest: #09251c;
+  --amber: #a55704;
+  --sand: #f3d2af;
+  --cream: #f8eadc;
+  --ink: var(--forest);
+  --muted: color-mix(in srgb, var(--forest) 78%, var(--cream));
   --bg: var(--cream);
-  --card: #fffcf9;
-  --line: color-mix(in srgb, var(--ink) 18%, transparent);
+  --card: color-mix(in srgb, var(--cream) 48%, white);
+  --line: color-mix(in srgb, var(--ink) 22%, transparent);
+  --control-line: color-mix(in srgb, var(--forest) 55%, var(--cream));
+  --chart-precision: color-mix(in srgb, var(--forest) 65%, var(--cream));
   font:
     15px/1.55 "Inter Variable",
     sans-serif;
+  color-scheme: light;
   color: var(--ink);
   background: var(--bg);
-}
-[data-theme="dark"] {
-  --ink: var(--cream);
-  --bg: var(--navy);
-  --muted: #ede0e1;
-  --card: #282a50;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] {
-    --ink: var(--cream);
-    --bg: var(--navy);
-    --muted: #ede0e1;
-    --card: #282a50;
-    color-scheme: dark;
-  }
 }
 * {
   min-width: 0;
@@ -43,7 +30,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 240px;
-  background: var(--navy);
+  background: var(--forest);
   color: var(--cream);
   padding: 24px 16px;
   display: flex;
@@ -70,7 +57,7 @@ button,
 .brand svg {
   width: 33px;
   height: 36px;
-  color: var(--rose);
+  color: var(--sand);
 }
 nav {
   flex: 1;
@@ -86,26 +73,26 @@ nav a,
   border-radius: 8px;
 }
 nav a:hover {
-  background: #ffffff16;
+  background: color-mix(in srgb, var(--cream) 10%, transparent);
 }
 nav .active,
 nav .active:hover,
-.rose,
+.secondary,
 .stamp {
-  background: var(--rose);
-  color: var(--navy);
+  background: var(--sand);
+  color: var(--forest);
 }
 nav a:last-child {
   margin-top: auto;
 }
 .status {
   border-radius: 0;
-  border-top: 1px solid #ffffff33;
+  border-top: 1px solid color-mix(in srgb, var(--cream) 24%, transparent);
   margin-top: 12px;
   padding-top: 22px;
 }
 .status small {
-  color: var(--rose);
+  color: var(--sand);
 }
 main {
   margin-left: 240px;
@@ -179,7 +166,7 @@ dialog {
 }
 dialog::backdrop,
 .veil {
-  background: #1a1d4677;
+  background: color-mix(in srgb, var(--forest) 52%, transparent);
 }
 .veil {
   position: fixed;
@@ -192,7 +179,7 @@ dialog::backdrop,
 button,
 .primary,
 .outlineBtn,
-.rose,
+.secondary,
 .ghost,
 select,
 input,
@@ -214,7 +201,7 @@ button:hover:enabled,
 .primary:hover,
 .outlineBtn:hover,
 .tabs [aria-pressed="true"] {
-  background-color: color-mix(in srgb, var(--rose) 38%, var(--card));
+  background-color: color-mix(in srgb, var(--sand) 55%, var(--card));
   color: var(--ink);
 }
 button.primary,
@@ -225,14 +212,14 @@ button.primary,
 }
 button.primary:hover:enabled,
 .primary:hover {
-  background: var(--indigo);
+  background: color-mix(in srgb, var(--forest) 82%, black);
   color: var(--cream);
 }
 .outlineBtn,
 textarea,
 input,
 select {
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-line);
   background: var(--card);
 }
 textarea {
@@ -240,9 +227,11 @@ textarea {
   font-weight: 400;
 }
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--amber);
   outline-offset: 3px;
-  box-shadow: 0 0 0 3px var(--rose);
+}
+aside :focus-visible {
+  outline-color: var(--sand);
 }
 .tools,
 .tabs {
@@ -265,8 +254,8 @@ textarea {
   padding: 42px 12px;
 }
 .over {
-  background: var(--rose);
-  color: var(--navy);
+  background: var(--sand);
+  color: var(--forest);
 }
 .stamp {
   padding: 16px;
@@ -315,7 +304,7 @@ pre {
   line-height: 1.85;
 }
 .warning {
-  border-left: 4px solid var(--rose);
+  border-left: 4px solid var(--amber);
   background: var(--card);
   padding: 14px;
   margin-bottom: 16px;
@@ -405,16 +394,16 @@ pre {
   grid-template-columns: minmax(100px, 1fr) 145px 90px 90px 140px;
 }
 .entity:focus-within {
-  box-shadow: inset 4px 0 var(--rose);
+  box-shadow: inset 4px 0 var(--amber);
 }
 .entity input {
   width: 100%;
 }
 mark {
-  background: var(--rose);
-  color: var(--navy);
+  background: var(--sand);
+  color: var(--forest);
   border-radius: 4px;
-  border-bottom: 2px solid var(--indigo);
+  border-bottom: 2px solid var(--amber);
   cursor: pointer;
 }
 .panes pre {
@@ -514,8 +503,8 @@ th {
   white-space: nowrap;
 }
 .plot {
-  background: #fffcf9;
-  color: var(--navy);
+  background: var(--card);
+  color: var(--ink);
   border-radius: 10px;
   padding: 10px;
 }
