@@ -17,3 +17,5 @@ artifacts/release/*
 tmp/
 *.zip
 *.tsbuildinfo
+*.pdf
+*.md
