@@ -168,6 +168,15 @@ dialog {
 dialog {
   margin: auto;
 }
+.review-dialog {
+  width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+.review-dialog-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
 dialog::backdrop,
 .veil {
   background: #1a1d4677;

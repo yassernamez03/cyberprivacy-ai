@@ -40,7 +40,6 @@ test("localized shell, paste, reload, session cleanup", async ({ page }) => {
   ]);
 });
 test("real review, correction, approval, export and chat", async ({ page }) => {
-  page.on("dialog", (d) => d.accept());
   await page.goto("/scan");
   await page.getByRole("button", { name: /Support request/ }).click();
   await page.getByText("Scan document").click({ timeout: 12000 });
@@ -48,6 +47,10 @@ test("real review, correction, approval, export and chat", async ({ page }) => {
   await expect(page.locator(".entity").first()).toBeVisible();
   await page.screenshot({ path: "../tmp/review.png", fullPage: true });
   await page.getByText("Reject pending").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Reject suggestions" })
+    .click();
   const source = await page.locator(".panes pre").first().innerText();
   for (const [value, type] of [
     ["Nora Bellwood", "PERSON"],
@@ -128,8 +131,11 @@ test("French PDF on mobile, manual name, checked local question", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await page.screenshot({ path: "../tmp/mobile-review.png", fullPage: true });
-  page.on("dialog", (d) => d.accept());
   await page.getByText("Accepter les suggestions").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Marquer pour le masquage" })
+    .click();
   if (
     !(await page.locator(".entity").filter({ hasText: "Léa Mirabel" }).count())
   ) {
@@ -159,7 +165,6 @@ test("French PDF on mobile, manual name, checked local question", async ({
 test("batch keeps approval separate and creates a fresh PDF", async ({
   page,
 }) => {
-  page.on("dialog", (d) => d.accept());
   const external: string[] = [];
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
@@ -179,6 +184,10 @@ test("batch keeps approval separate and creates a fresh PDF", async ({
   await page.getByText("Scan document", { exact: true }).click();
   await expect(page.getByText(/Active preset · High recall/)).toBeVisible();
   await page.getByText("Accept pending").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Mark for redaction" })
+    .click();
   const nested = page
     .locator(".entity")
     .filter({ hasText: "Overlap" })
@@ -207,4 +216,50 @@ test("batch keeps approval separate and creates a fresh PDF", async ({
   await page.reload();
   await expect(page.getByText("Open chat")).toBeVisible();
   expect(external).toEqual([]);
+});
+
+test("review confirmations preserve edits on cancel and reset on rescan", async ({
+  page,
+}) => {
+  await page.goto("/scan");
+  await page.getByRole("button", { name: /Support request/ }).click();
+  await page
+    .getByRole("button", { name: "Scan document", exact: true })
+    .click();
+  const accept = page.getByRole("button", { name: "Accept pending" });
+  const acceptDialog = page.getByRole("dialog", {
+    name: "Accept pending suggestions?",
+  });
+  const decision = page.getByRole("combobox", { name: "Decision" }).first();
+  await accept.click();
+  await expect(
+    acceptDialog.getByRole("button", { name: "Cancel" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(acceptDialog).toBeHidden();
+  await expect(accept).toBeFocused();
+  await expect(decision).toHaveValue("pending");
+
+  await accept.click();
+  await acceptDialog
+    .getByRole("button", { name: "Mark for redaction" })
+    .click();
+  await expect(decision).toHaveValue("accepted");
+  await expect(page.getByRole("button", { name: "Save review" })).toBeVisible();
+
+  const rescan = page.getByRole("button", { name: "Rescan", exact: true });
+  const rescanDialog = page.getByRole("dialog", {
+    name: "Rescan this document?",
+  });
+  await page.getByLabel("Sensitivity").selectOption("review");
+  await rescan.click();
+  await rescanDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(rescan).toBeFocused();
+  await expect(decision).toHaveValue("accepted");
+  await expect(page.getByText(/Active preset · Standard/)).toBeVisible();
+
+  await rescan.click();
+  await rescanDialog.getByRole("button", { name: "Start rescan" }).click();
+  await expect(page.getByText(/Active preset · High recall/)).toBeVisible();
+  await expect(decision).toHaveValue("pending");
 });

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ export type Common = {
   run: (fn: () => Promise<void>) => Promise<void>;
 };
 const types = ["PERSON", "EMAIL", "PHONE", "ADDRESS", "IDENTIFIER"];
+type ReviewAction = "accepted" | "rejected" | "rescan";
 function Marks({ text, rows }: { text: string; rows: Span[] }) {
   const points = [
     ...new Set([
@@ -70,6 +71,16 @@ export function Review({
     [dismiss, ack] = useState<string[]>([]),
     [pane, show] = useState(false);
   const [sensitivity, preset] = useState(d.sensitivity ?? "standard");
+  const [confirmation, setConfirmation] = useState<ReviewAction | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
+  const dialogId = useId();
+  useEffect(() => {
+    if (confirmation && dialog.current && !dialog.current.open) {
+      dialog.current.showModal();
+      cancel.current?.focus();
+    }
+  }, [confirmation]);
   const scanOptions = (
     <label className="row">
       {t("Detection", "Détection")}
@@ -161,19 +172,50 @@ export function Review({
     ]);
     requestAnimationFrame(() => document.getElementById(id)?.focus());
   }
-  function bulk(decision: string) {
-    if (
-      window.confirm(
-        t(
-          "Apply to all pending suggestions?",
-          "Appliquer à toutes les suggestions en attente ?",
-        ),
-      )
-    )
+  function confirmAction() {
+    dialog.current?.close();
+    if (confirmation === "rescan") {
+      void call("scan", { sensitivity });
+    } else if (confirmation) {
       apply(
-        rows.map((x) => (x.decision === "pending" ? { ...x, decision } : x)),
+        rows.map((x) =>
+          x.decision === "pending" ? { ...x, decision: confirmation } : x,
+        ),
       );
+    }
   }
+  const dialogText = {
+    accepted: {
+      title: t(
+        "Accept pending suggestions?",
+        "Accepter les suggestions en attente ?",
+      ),
+      description: t(
+        "Mark all pending suggestions for redaction, including any hidden by filters. Use Save review to apply the masks.",
+        "Marquer toutes les suggestions en attente pour le masquage, y compris celles exclues par les filtres. Enregistrez la vérification pour appliquer les masques.",
+      ),
+      action: t("Mark for redaction", "Marquer pour le masquage"),
+    },
+    rejected: {
+      title: t(
+        "Reject pending suggestions?",
+        "Rejeter les suggestions en attente ?",
+      ),
+      description: t(
+        "Keep the original text for all pending suggestions, including any hidden by filters. Save the review when you are done.",
+        "Conserver le texte original de toutes les suggestions en attente, y compris celles exclues par les filtres. Enregistrez la vérification quand vous avez terminé.",
+      ),
+      action: t("Reject suggestions", "Rejeter les suggestions"),
+    },
+    rescan: {
+      title: t("Rescan this document?", "Réanalyser ce document ?"),
+      description: t(
+        "A new scan replaces your current review, including unsaved edits. Any approval and chat for this document will be cleared.",
+        "Une nouvelle analyse remplace votre vérification, y compris les modifications non enregistrées. L’approbation et le chat de ce document seront effacés.",
+      ),
+      action: t("Start rescan", "Relancer l’analyse"),
+    },
+  };
   const visible = rows.filter(
     (x) =>
       (!kind || x.type === kind) &&
@@ -185,6 +227,34 @@ export function Review({
   );
   return (
     <div className="stack">
+      <dialog
+        ref={dialog}
+        className="review-dialog"
+        aria-labelledby={dialogId + "-title"}
+        aria-describedby={dialogId + "-description"}
+        onClose={() => setConfirmation(null)}
+      >
+        {confirmation && (
+          <div className="stack">
+            <h3 id={dialogId + "-title"}>{dialogText[confirmation].title}</h3>
+            <p id={dialogId + "-description"}>
+              {dialogText[confirmation].description}
+            </p>
+            <div className="row review-dialog-actions">
+              <Button
+                ref={cancel}
+                variant="outline"
+                onClick={() => dialog.current?.close()}
+              >
+                {t("Cancel", "Annuler")}
+              </Button>
+              <Button onClick={confirmAction}>
+                {dialogText[confirmation].action}
+              </Button>
+            </div>
+          </div>
+        )}
+      </dialog>
       {d.queue && (
         <div className="stack">
           <div className="row tabs">
@@ -212,8 +282,56 @@ export function Review({
           </div>
           <small>
             {t(
-              "Save edits before switching. Switching clears chat. Each file needs separate approval.",
-              "Enregistrez avant de changer de fichier. Le chat sera effacé. Chaque fichier exige une approbation.",
+                    "Save edits to refresh both panes.",
+                    "Enregistrez pour actualiser les deux volets.",
+                  )}
+                </p>
+              ) : (
+                <pre>
+                  {d.masked
+                    .split(
+                      /(\[(?:PERSON|EMAIL|PHONE|ADDRESS|IDENTIFIER)_\d+\])/g,
+                    )
+                    .map((v, i) => (i % 2 ? <mark key={i}>{v}</mark> : v))}
+                </pre>
+              )}
+            </section>
+          </div>
+          <div className="spread">
+            <h3>{t("Review entities", "Vérifier les entités")}</h3>
+            <div className="row">
+              {scanOptions}
+              <Button
+                variant="outline"
+                disabled={!ready || dirty}
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      t(
+                        "Rescan and discard decisions, approval and chat?",
+                        "Réanalyser et supprimer les décisions, l’approbation et le chat ?",
+                      ),
+                    )
+                  )
+                    void call("scan", { sensitivity });
+                }}
+              >
+                {t("Rescan", "Réanalyser")}
+              </Button>
+              <Button
+                variant="secondary"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={add}
+              >
+                <Plus />
+                {t("Add selection", "Ajouter la sélection")}
+              </Button>
+            </div>
+          </div>
+          <small>
+            {t(
+              "Select text above or enter offsets [start, end). Scores are uncalibrated.",
+              "Sélectionnez le texte ou indiquez les positions [début, fin). Scores non calibrés.",
             )}
           </small>
         </div>
@@ -336,18 +454,8 @@ export function Review({
               {scanOptions}
               <Button
                 variant="outline"
-                disabled={!ready || dirty}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      t(
-                        "Rescan and discard decisions, approval and chat?",
-                        "Réanalyser et supprimer les décisions, l’approbation et le chat ?",
-                      ),
-                    )
-                  )
-                    void call("scan", { sensitivity });
-                }}
+                disabled={!ready}
+                onClick={() => setConfirmation("rescan")}
               >
                 {t("Rescan", "Réanalyser")}
               </Button>
@@ -387,14 +495,14 @@ export function Review({
             <Button
               variant="outline"
               disabled={!pending.length}
-              onClick={() => bulk("accepted")}
+              onClick={() => setConfirmation("accepted")}
             >
               {t("Accept pending", "Accepter les suggestions")}
             </Button>
             <Button
               variant="outline"
               disabled={!pending.length}
-              onClick={() => bulk("rejected")}
+              onClick={() => setConfirmation("rejected")}
             >
               {t("Reject pending", "Rejeter les suggestions")}
             </Button>
