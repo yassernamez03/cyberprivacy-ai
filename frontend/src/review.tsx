@@ -122,14 +122,42 @@ export function Review({
   const path = "documents/" + d.id + "/";
   const call = (action: string, extra = {}) =>
     run(async () =>
-      save(
-        await api<Doc>(
-          path + action,
-          { revision: d.revision, ...extra },
-          action === "review" ? "PUT" : "POST",
-        ),
-      ),
+      save(await api<Doc>(path + action, { revision: d.revision, ...extra })),
     );
+  const checkRedactions = () =>
+    run(async () => {
+      const reviewed = dirty
+        ? await api<Doc>(
+            path + "review",
+            {
+              revision: d.revision,
+              edits: rows.map(({ id, type, start, end, decision }) => ({
+                id: id.startsWith("new-") ? null : id,
+                type,
+                start,
+                end,
+                decision,
+              })),
+            },
+            "PUT",
+          )
+        : d;
+      try {
+        save(
+          await api<Doc>(path + "residual-check", {
+            revision: reviewed.revision,
+          }),
+        );
+      } catch (error) {
+        // The review may already be saved, and the failed check may have
+        // changed its revision. Sync before offering a retry.
+        const current = await api<Doc | null>("documents/current").catch(
+          () => reviewed,
+        );
+        if (current?.id === d.id) save(current);
+        throw error;
+      }
+    });
   function apply(items: Span[]) {
     set(items);
     edit(true);
@@ -191,8 +219,8 @@ export function Review({
         "Accepter les suggestions en attente ?",
       ),
       description: t(
-        "Mark all pending suggestions for redaction, including any hidden by filters. Use Save review to apply the masks.",
-        "Marquer toutes les suggestions en attente pour le masquage, y compris celles exclues par les filtres. Enregistrez la vérification pour appliquer les masques.",
+        "Mark all pending suggestions for redaction, including any hidden by filters. Check redactions saves the changes and looks for missed values.",
+        "Marquer toutes les suggestions en attente pour le masquage, y compris celles exclues par les filtres. Vérifier les masquages enregistre les modifications et recherche les données oubliées.",
       ),
       action: t("Mark for redaction", "Marquer pour le masquage"),
     },
@@ -202,8 +230,8 @@ export function Review({
         "Rejeter les suggestions en attente ?",
       ),
       description: t(
-        "Keep the original text for all pending suggestions, including any hidden by filters. Save the review when you are done.",
-        "Conserver le texte original de toutes les suggestions en attente, y compris celles exclues par les filtres. Enregistrez la vérification quand vous avez terminé.",
+        "Keep the original text for all pending suggestions, including any hidden by filters. Use Check redactions to save that decision.",
+        "Conserver le texte original de toutes les suggestions en attente, y compris celles exclues par les filtres. Utilisez Vérifier les masquages pour enregistrer cette décision.",
       ),
       action: t("Reject suggestions", "Rejeter les suggestions"),
     },
@@ -282,56 +310,8 @@ export function Review({
           </div>
           <small>
             {t(
-                    "Save edits to refresh both panes.",
-                    "Enregistrez pour actualiser les deux volets.",
-                  )}
-                </p>
-              ) : (
-                <pre>
-                  {d.masked
-                    .split(
-                      /(\[(?:PERSON|EMAIL|PHONE|ADDRESS|IDENTIFIER)_\d+\])/g,
-                    )
-                    .map((v, i) => (i % 2 ? <mark key={i}>{v}</mark> : v))}
-                </pre>
-              )}
-            </section>
-          </div>
-          <div className="spread">
-            <h3>{t("Review entities", "Vérifier les entités")}</h3>
-            <div className="row">
-              {scanOptions}
-              <Button
-                variant="outline"
-                disabled={!ready || dirty}
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      t(
-                        "Rescan and discard decisions, approval and chat?",
-                        "Réanalyser et supprimer les décisions, l’approbation et le chat ?",
-                      ),
-                    )
-                  )
-                    void call("scan", { sensitivity });
-                }}
-              >
-                {t("Rescan", "Réanalyser")}
-              </Button>
-              <Button
-                variant="secondary"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={add}
-              >
-                <Plus />
-                {t("Add selection", "Ajouter la sélection")}
-              </Button>
-            </div>
-          </div>
-          <small>
-            {t(
-              "Select text above or enter offsets [start, end). Scores are uncalibrated.",
-              "Sélectionnez le texte ou indiquez les positions [début, fin). Scores non calibrés.",
+              "Check redactions to save your edits before switching. Switching clears chat. Each file needs separate approval.",
+              "Vérifiez les masquages pour enregistrer vos modifications avant de changer de fichier. Le chat sera effacé. Chaque fichier exige une approbation.",
             )}
           </small>
         </div>
@@ -433,8 +413,8 @@ export function Review({
               {dirty ? (
                 <p>
                   {t(
-                    "Save edits to refresh both panes.",
-                    "Enregistrez pour actualiser les deux volets.",
+                    "Check redactions to apply your edits and refresh the preview.",
+                    "Vérifiez les masquages pour appliquer vos modifications et actualiser l’aperçu.",
                   )}
                 </p>
               ) : (
@@ -613,24 +593,7 @@ export function Review({
                   )}
             </small>
             <div className="row">
-              {dirty ? (
-                <Button
-                  disabled={conflict}
-                  onClick={() =>
-                    call("review", {
-                      edits: rows.map(({ id, type, start, end, decision }) => ({
-                        id: id.startsWith("new-") ? null : id,
-                        type,
-                        start,
-                        end,
-                        decision,
-                      })),
-                    })
-                  }
-                >
-                  {t("Save review", "Enregistrer")}
-                </Button>
-              ) : confirmed ? (
+              {confirmed ? (
                 <Button asChild>
                   <Link to="/chat">
                     {t("Open chat", "Ouvrir le chat")}
@@ -647,10 +610,10 @@ export function Review({
                 </Button>
               ) : (
                 <Button
-                  disabled={!!pending.length || !!d.conflicts.length}
-                  onClick={() => call("residual-check")}
+                  disabled={!ready || !!pending.length || conflict}
+                  onClick={checkRedactions}
                 >
-                  {t("Run residual check", "Vérifier les résidus")}
+                  {t("Check redactions", "Vérifier les masquages")}
                 </Button>
               )}
               {confirmed && (

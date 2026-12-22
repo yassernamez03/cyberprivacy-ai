@@ -65,8 +65,21 @@ test("real review, correction, approval, export and chat", async ({ page }) => {
       .getByLabel("End")
       .fill(String(source.indexOf(value) + value.length));
   }
-  await page.getByText("Save review").click();
-  await page.getByText("Run residual check").click();
+  let failedOnce = false;
+  await page.route("**/residual-check", async (route) => {
+    if (failedOnce) return route.continue();
+    failedOnce = true;
+    await route.fulfill({ status: 503, json: { error: { code: "ner" } } });
+  });
+  const check = page.getByRole("button", { name: "Check redactions" });
+  await check.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Train the detector first.",
+  );
+  await expect(page.getByText("Masked preview", { exact: true })).toBeVisible();
+  await expect(page.locator(".panes pre").last()).toContainText("[EMAIL_01]");
+  await expect(page.getByRole("button", { name: "TXT" })).toBeDisabled();
+  await check.click();
   await expect(page.getByText(/Residual flags/)).toBeVisible();
   for (const box of await page.getByRole("checkbox").all()) await box.check();
   await page.getByText("Approve reviewed text").click();
@@ -144,8 +157,7 @@ test("French PDF on mobile, manual name, checked local question", async ({
     await row.getByLabel("Début").fill("11");
     await row.getByLabel("Fin").fill("22");
   }
-  await page.getByText("Enregistrer", { exact: true }).click();
-  await page.getByText("Vérifier les résidus").click();
+  await page.getByText("Vérifier les masquages", { exact: true }).click();
   await page.getByText("Approuver le texte vérifié").click();
   await page.getByText("Ouvrir le chat").click();
   await expect(page.getByText(/Léa Mirabel/)).toHaveCount(0);
@@ -194,14 +206,15 @@ test("batch keeps approval separate and creates a fresh PDF", async ({
     .filter({ hasText: "842" })
     .filter({ hasNotText: "ID-" });
   if (await nested.count()) {
-    await expect(page.getByText("Save review")).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Check redactions" }),
+    ).toBeDisabled();
     await nested.getByLabel("Decision").selectOption("rejected");
   }
   await expect(
     page.getByRole("button", { name: /2 · support/ }),
   ).toBeDisabled();
-  await page.getByText("Save review").click();
-  await page.getByText("Run residual check").click();
+  await page.getByRole("button", { name: "Check redactions" }).click();
   await page.getByText("Approve reviewed text").click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "PDF", exact: true }).click();
@@ -245,7 +258,9 @@ test("review confirmations preserve edits on cancel and reset on rescan", async 
     .getByRole("button", { name: "Mark for redaction" })
     .click();
   await expect(decision).toHaveValue("accepted");
-  await expect(page.getByRole("button", { name: "Save review" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Check redactions" }),
+  ).toBeEnabled();
 
   const rescan = page.getByRole("button", { name: "Rescan", exact: true });
   const rescanDialog = page.getByRole("dialog", {
