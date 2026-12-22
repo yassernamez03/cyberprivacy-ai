@@ -99,6 +99,13 @@ type Prompt = {
   }[];
 };
 const pct = (v: number) => (100 * v).toFixed(1) + "%";
+const chartColors = ["var(--chart-precision)", "var(--amber)", "var(--forest)"];
+const axisColor = "var(--muted)";
+const tooltipStyle = {
+  backgroundColor: "var(--card)",
+  borderColor: "var(--line)",
+  color: "var(--ink)",
+};
 function Table({ lines }: { lines: (string | number)[][] }) {
   return (
     <div className="scroll">
@@ -134,7 +141,6 @@ function Detector({ n, t }: { n: Ner; t: Translator }) {
   }));
   const curve = s.runs[model] || s.runs[s.winner];
   const names = [t("Precision", "Précision"), t("Recall", "Rappel"), "F1"];
-  const colors = ["#3B3B5E", "#D5B0B0", "#1A1D46"];
   const metrics = (items: Record<string, Metric>) => [
     ["", ...names, "N"],
     ...Object.entries(items).map(([k, v]) => [
@@ -174,18 +180,18 @@ function Detector({ n, t }: { n: Ner; t: Translator }) {
         <div className="plot">
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={runs}>
-              <CartesianGrid vertical={false} />
-              <XAxis dataKey="name" />
-              <YAxis domain={[0, 1]} width={36} />
+              <CartesianGrid vertical={false} stroke="var(--line)" />
+              <XAxis dataKey="name" stroke={axisColor} />
+              <YAxis domain={[0, 1]} width={36} stroke={axisColor} />
               <Legend />
-              <Tooltip />
+              <Tooltip contentStyle={tooltipStyle} />
               {["precision", "recall", "f1"].map((k, i) => (
                 <Bar
                   isAnimationActive={false}
                   key={k}
                   dataKey={k}
                   name={names[i]}
-                  fill={colors[i]}
+                  fill={chartColors[i]}
                 />
               ))}
             </BarChart>
@@ -272,9 +278,9 @@ function Detector({ n, t }: { n: Ner; t: Translator }) {
         <div className="plot">
           <ResponsiveContainer width="100%" height={230}>
             <LineChart data={curve.curve}>
-              <XAxis dataKey="threshold" />
-              <YAxis domain={[0, 1]} width={36} />
-              <Tooltip />
+              <XAxis dataKey="threshold" stroke={axisColor} />
+              <YAxis domain={[0, 1]} width={36} stroke={axisColor} />
+              <Tooltip contentStyle={tooltipStyle} />
               <Legend />
               {["precision", "recall", "f2"].map((k, i) => (
                 <Line
@@ -282,7 +288,7 @@ function Detector({ n, t }: { n: Ner; t: Translator }) {
                   key={k}
                   dataKey={k}
                   name={i === 2 ? "F2" : names[i]}
-                  stroke={i === 1 ? "#996769" : colors[i]}
+                  stroke={chartColors[i]}
                   strokeWidth={2}
                   strokeDasharray={i === 0 ? "5 3" : undefined}
                 />
